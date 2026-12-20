@@ -25,15 +25,16 @@ ap.add_argument('--vvm', required=True)
 ap.add_argument('--dict', required=True)
 ap.add_argument('--onnxruntime', required=True)
 ap.add_argument('--style', type=int, default=8)
-ap.add_argument('--html', default=os.path.join(os.path.dirname(__file__), '..', 'index.html'))
+ap.add_argument('--kana', default=os.path.join(os.path.dirname(__file__), '..', 'src', 'kana.ts'))
 ap.add_argument('--out', default=os.path.join(os.path.dirname(__file__), '..', 'audio.js'))
 a = ap.parse_args()
 
 from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
 
-s = open(a.html, encoding='utf8').read()
-basic = re.search(r'const BASIC="([^"]+)"', s).group(1).split()[0::2]
-dak = re.search(r'const DAK="([^"]+)"', s).group(1).split()[0::2]
+# the kana list lives in src/kana.ts
+s = open(a.kana, encoding='utf8').read()
+basic = re.search(r"const BASIC =\s*'([^']+)'", s).group(1).split()[0::2]
+dak = re.search(r"const DAK =\s*'([^']+)'", s).group(1).split()[0::2]
 combos = [c + x for c in 'きぎにひびぴみりしじち' for x in 'ゃゅょ']
 items = basic + dak + combos
 

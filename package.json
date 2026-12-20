@@ -1,0 +1,19 @@
+{
+  "name": "ridge-kana-check",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small single-file app for practising kana: listening and drawing quizzes with an automatic stroke check.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"src/**/*.{ts,css}\"",
+    "check": "tsc --noEmit && node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  }
+}

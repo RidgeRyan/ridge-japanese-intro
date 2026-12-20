@@ -2,11 +2,13 @@
 
 A small tool I built to practise my kana. It quizzes you on what kana sound like, has you draw them from memory, and only tells you how you did once the quiz is over. It also has a drawing practice page with stroke-order guides.
 
-It's one HTML file with no build step, no server and no tracking. Anyone is welcome to use it to practise, or fork it and make their own version.
+It runs entirely in your browser: no server, no account and no tracking. Anyone is welcome to use it to practise, or fork it and make their own version.
+
+> **Disclaimer:** this project is vibe coded. I built it quickly with an AI coding assistant for my own practice, and it hasn't had a careful human code review. It works for me, but expect rough edges, and check the code yourself before reusing parts of it in anything important.
 
 ## Use it
 
-Download `index.html` and open it in a browser. That's it.
+Download `index.html` and open it in a browser. That's it, with no install or build needed.
 
 Your settings, recent scores and missed kana are saved in your browser's local storage and never leave your device.
 
@@ -34,6 +36,43 @@ I use clips made with [VOICEVOX](https://voicevox.hiroshiba.jp/) (VOICEVOX:春�
 
 `audio.js` is in `.gitignore`. Please don't publish it.
 
+## Changing the code
+
+The app is written in TypeScript and bundled into the single `index.html` at the root of the repo. That built file is committed, so people who only want to use the app never need to build anything.
+
+To work on it you need [Node.js](https://nodejs.org/) 18 or newer:
+
+```
+npm install
+npm run build      # bundle src/ into index.html
+npm run check      # type-check, then build
+npm run format     # format the TypeScript and CSS with Prettier
+```
+
+Then open `index.html` to try your changes, and commit the rebuilt `index.html` with them.
+
+### Layout
+
+| Path | What it is |
+| --- | --- |
+| `src/index.html` | Page markup. `build.mjs` inlines the CSS and script into it. |
+| `src/styles.css` | All styles. |
+| `src/main.ts` | Entry point: wires up the pages, header and tabs. |
+| `src/types.ts` | Shared types (kana, quiz items, settings, state). |
+| `src/kana.ts` | The kana list, romaji spellings and script conversion. |
+| `src/grader.ts` | The stroke-matching drawing check. |
+| `src/check.ts` | Grading helpers used by the quiz and practice pages. |
+| `src/kvg.json` | KanjiVG stroke data (CC BY-SA 3.0, see NOTICE). |
+| `src/pad.ts` | The drawing pad: input, pen pressure and brush sizes. |
+| `src/speech.ts` | Audio: VOICEVOX clips or the device voice, volume and auto-play. |
+| `src/store.ts` | Saved settings, scores and results in local storage. |
+| `src/state.ts` | App state and switching between pages. |
+| `src/ui/setup.ts` | The quiz menu and how questions are picked. |
+| `src/ui/quiz.ts` | Asking questions. |
+| `src/ui/results.ts` | The results page. |
+| `src/ui/practice.ts` | Drawing practice, the guides and the paged kana chart. |
+| `tools/make_audio.py` | Generates the optional VOICEVOX clips. |
+
 ## Known limits
 
 - The kana list isn't exhaustive. It covers the 208 most common kana (46 basic, 25 dakuten and 33 combos, in both scripts), aimed at beginners and at intermediate learners refreshing their memory. Extended katakana (ファ, ティ, ヴ and so on) may come later.
@@ -43,6 +82,6 @@ I use clips made with [VOICEVOX](https://voicevox.hiroshiba.jp/) (VOICEVOX:春�
 ## Credits and licenses
 
 - App code: MIT, see [LICENSE](LICENSE).
-- Stroke data: [KanjiVG](https://kanjivg.tagaini.net/) by Ulrich Apel, CC BY-SA 3.0. The compressed stroke data inside `index.html` stays under CC BY-SA 3.0.
+- Stroke data: [KanjiVG](https://kanjivg.tagaini.net/) by Ulrich Apel, CC BY-SA 3.0. `src/kvg.json`, and the copy bundled into `index.html`, stay under CC BY-SA 3.0.
 - Fonts: Klee One and Zen Kaku Gothic New, loaded from Google Fonts, SIL Open Font License.
 - Optional audio: VOICEVOX:春日部つむぎ, generated locally. See [NOTICE](NOTICE).

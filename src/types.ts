@@ -2,99 +2,100 @@
 export type Point = number[];
 export type Stroke = Point[];
 
-export type KanaSet = 'basic' | 'dak' | 'combo';
-export type Script = 'h' | 'k';
+export type KanaSet = 'basic' | 'dakuten' | 'combo';
+/** 'hiragana' or 'katakana' */
+export type Script = 'hiragana' | 'katakana';
 
 export interface Kana {
-  /** hiragana form */
-  h: string;
-  /** romaji */
-  r: string;
+  hiragana: string;
+  romaji: string;
   set: KanaSet;
-  /** how it sounds, when that differs from the romaji (を → o) */
-  snd: string;
+  /** how it sounds, when that differs from the romaji (を is said "o") */
+  sound: string;
 }
 
 export type QuestionType = 'draw' | 'listen' | 'read';
 export type Mode = 'mix' | QuestionType;
 
-export interface Cfg {
+export interface QuizSettings {
   mode: Mode;
-  script: Script | 'b';
+  script: Script | 'both';
   sets: KanaSet[];
-  len: number;
-  dp: 'snd' | 'rom';
-  weak: boolean;
-  auto: boolean;
-  instant: boolean;
+  /** number of questions, or 0 for every kana once */
+  length: number;
+  /** what a drawing question shows: just the sound, or the sound and the romaji */
+  drawingPrompt: 'sound' | 'romaji';
+  favorMissed: boolean;
+  autoCheck: boolean;
+  showAnswers: boolean;
 }
 
-export interface AutoResult {
-  ok: boolean;
-  looks: string | null;
+export interface CheckResult {
+  passed: boolean;
+  /** the kana the drawing looked more like, when it didn't pass */
+  looksLike: string | null;
   notes: string[];
 }
 
-export interface Item {
+export interface Question {
   /** the kana as shown, in its script */
-  k: string;
-  h: string;
-  r: string;
-  snd: string;
-  sc: Script;
+  kana: string;
+  hiragana: string;
+  romaji: string;
+  sound: string;
+  script: Script;
   set: KanaSet;
   type: QuestionType;
-  /** strokes for draw, the chosen kana for listen, typed text for read */
-  ans: Stroke[] | string | null;
-  /** manual override on the results page */
+  /** strokes for draw, the chosen kana for listen, the typed text for read */
+  answer: Stroke[] | string | null;
+  /** manual Right/Wrong on the results page, overruling the automatic check */
   mark: boolean | null;
   choices?: string[];
-  auto?: AutoResult | null;
+  check?: CheckResult | null;
   revealed?: boolean;
-  tries?: number;
-  first?: { ans: Item['ans']; auto?: AutoResult | null };
-  retry?: { n: number; ok: boolean };
+  attempts?: number;
+  firstTry?: { answer: Question['answer']; check?: CheckResult | null };
+  retry?: { attempts: number; passed: boolean };
 }
 
 export interface Quiz {
-  items: Item[];
-  i: number;
+  questions: Question[];
+  index: number;
   mode: Mode;
 }
 
 export interface Results {
-  items: Item[];
+  questions: Question[];
   id: number;
   mode: Mode;
 }
 
-export type View = 'setup' | 'quiz' | 'res' | 'prac' | 'log';
+export type View = 'setup' | 'quiz' | 'results' | 'practice' | 'updates';
 
 export interface Practice {
-  sc: Script;
-  /** index into ALL */
-  i: number;
-  /** guide mode: 0 none, 1 kana, 2 stroke order, 3 animated */
-  gm: number;
-  pg?: number;
+  script: Script;
+  /** index into ALL_KANA */
+  index: number;
+  /** 0 no guide, 1 kana guide, 2 stroke order, 3 animated stroke order */
+  guideMode: number;
 }
 
 export interface State {
   view: View;
-  cfg: Cfg | null;
+  settings: QuizSettings | null;
   quiz: Quiz | null;
-  res: Results | null;
-  prac: Practice;
+  results: Results | null;
+  practice: Practice;
 }
 
 export interface Session {
   id: number;
-  t: number;
+  time: number;
   mode: Mode;
-  n: number;
-  ok: number;
-  pending: number;
-  miss: string[];
+  total: number;
+  correct: number;
+  unmarked: number;
+  missed: string[];
 }
 
 declare global {

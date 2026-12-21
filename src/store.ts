@@ -1,11 +1,26 @@
-import type { Cfg, Results, Session } from './types';
+import type { QuizSettings, Results, Session } from './types';
+
+/** localStorage keys */
+export const KEYS = {
+  settings: 'kanaCheck.settings',
+  sessions: 'kanaCheck.sessions',
+  resultIds: 'kanaCheck.resultIds',
+  resultPrefix: 'kanaCheck.results.',
+  voice: 'kanaCheck.voice',
+  volume: 'kanaCheck.volume',
+  quizAutoPlay: 'kanaCheck.quizAutoPlay',
+  practiceAutoPlay: 'kanaCheck.practiceAutoPlay',
+  brush: 'kanaCheck.brush',
+  grid: 'kanaCheck.grid',
+  hideChart: 'kanaCheck.hideChart',
+} as const;
 
 /** localStorage with JSON and silent failure (private mode, full storage). */
 export const store = {
-  get<T>(key: string, fallback: T): T {
+  get<Value>(key: string, fallback: Value): Value {
     try {
-      const v = localStorage.getItem(key);
-      return v ? (JSON.parse(v) as T) : fallback;
+      const saved = localStorage.getItem(key);
+      return saved ? (JSON.parse(saved) as Value) : fallback;
     } catch {
       return fallback;
     }
@@ -20,49 +35,55 @@ export const store = {
 };
 
 /** Score summaries for "Recent quizzes" and the missed-kana weighting. */
-let sessions: Session[] = store.get<Session[]>('kq.sessions', []);
+let sessions: Session[] = store.get<Session[]>(KEYS.sessions, []);
 
-export const getSessions = (): Session[] => sessions;
+export function getSessions(): Session[] {
+  return sessions;
+}
 
-export function putSession(s: Session): void {
-  const i = sessions.findIndex((x) => x.id === s.id);
-  if (i < 0) sessions.push(s);
-  else sessions[i] = s;
+export function saveSession(session: Session): void {
+  const existing = sessions.findIndex((saved) => saved.id === session.id);
+  if (existing < 0) sessions.push(session);
+  else sessions[existing] = session;
   sessions = sessions.slice(-30);
-  store.set('kq.sessions', sessions);
+  store.set(KEYS.sessions, sessions);
 }
 
 /** How often each kana was missed in the last 20 quizzes. */
 export function missCounts(): Record<string, number> {
-  const m: Record<string, number> = {};
-  for (const s of sessions.slice(-20)) for (const k of s.miss || []) m[k] = (m[k] || 0) + 1;
-  return m;
+  const counts: Record<string, number> = {};
+  for (const session of sessions.slice(-20)) {
+    for (const kana of session.missed || []) counts[kana] = (counts[kana] || 0) + 1;
+  }
+  return counts;
 }
 
 /** Ids of the full results kept for reopening (the last 10). */
-export const resultIds = (): number[] => store.get<number[]>('kq.rids', []);
+export function savedResultIds(): number[] {
+  return store.get<number[]>(KEYS.resultIds, []);
+}
 
 export interface SavedResults {
   mode: Results['mode'];
-  cfg: Cfg | null;
-  items: Results['items'];
+  settings: QuizSettings | null;
+  questions: Results['questions'];
 }
 
-export function saveResults(r: Results, cfg: Cfg | null): void {
+export function saveResults(results: Results, settings: QuizSettings | null): void {
   // round stroke points to keep the saved copy small
-  const items = r.items.map((it) => ({
-    ...it,
-    ans:
-      it.type === 'draw' && Array.isArray(it.ans)
-        ? it.ans.map((stroke) => stroke.map((pt) => pt.map((v) => +v.toFixed(3))))
-        : it.ans,
+  const questions = results.questions.map((question) => ({
+    ...question,
+    answer:
+      question.type === 'draw' && Array.isArray(question.answer)
+        ? question.answer.map((stroke) => stroke.map((point) => point.map((value) => +value.toFixed(3))))
+        : question.answer,
   }));
-  const ids = resultIds().filter((x) => x !== r.id);
-  ids.push(r.id);
+  const ids = savedResultIds().filter((id) => id !== results.id);
+  ids.push(results.id);
   const dropOldest = () => {
-    const old = ids.shift();
+    const oldest = ids.shift();
     try {
-      localStorage.removeItem('kq.r.' + old);
+      localStorage.removeItem(KEYS.resultPrefix + oldest);
     } catch {
       /* ignore */
     }
@@ -71,14 +92,17 @@ export function saveResults(r: Results, cfg: Cfg | null): void {
   // if storage is full, drop older results until this one fits
   for (;;) {
     try {
-      localStorage.setItem('kq.r.' + r.id, JSON.stringify({ mode: r.mode, cfg, items }));
+      const saved: SavedResults = { mode: results.mode, settings, questions };
+      localStorage.setItem(KEYS.resultPrefix + results.id, JSON.stringify(saved));
       break;
     } catch {
       if (ids.length <= 1) return;
       dropOldest();
     }
   }
-  store.set('kq.rids', ids);
+  store.set(KEYS.resultIds, ids);
 }
 
-export const loadResults = (id: number): SavedResults | null => store.get<SavedResults | null>('kq.r.' + id, null);
+export function loadResults(id: number): SavedResults | null {
+  return store.get<SavedResults | null>(KEYS.resultPrefix + id, null);
+}

@@ -20,9 +20,9 @@
   display: none;
 }
 #pHide[aria-pressed='true'] {
-  background: var(--ind);
+  background: var(--indigo);
   color: #fff;
-  border-color: var(--ind);
+  border-color: var(--indigo);
 }
 #pHide[aria-pressed='true'] .slash {
   display: inline;
@@ -75,7 +75,7 @@ body.hidech #pScroll:has(:focus-visible) ~ #pPeek {
 }
 html {
   scrollbar-gutter: stable;
-  background: linear-gradient(var(--ind) var(--hh, 60px), var(--bg) 0) fixed;
+  background: linear-gradient(var(--indigo) var(--header-height, 60px), var(--bg) 0) fixed;
 }
 :root {
   color-scheme: light dark;
@@ -85,9 +85,9 @@ html {
   --line: light-dark(#e2e0db, #2c2d35);
   --card: light-dark(#f5f4f1, #1b1c23);
   --red: light-dark(#d33a2c, #ff6f60);
-  --ind: #26416b;
-  --ind2: light-dark(#26416b, #9db8e6);
-  --sel: light-dark(#e4ebf6, #24324a);
+  --indigo: #26416b;
+  --accent: light-dark(#26416b, #9db8e6);
+  --selected: light-dark(#e4ebf6, #24324a);
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -116,7 +116,7 @@ body {
   font-family: 'Klee One', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
 }
 header {
-  background: var(--ind);
+  background: var(--indigo);
   color: #fff;
   padding: 10px max(5vw, 16px) 0;
   position: sticky;
@@ -184,7 +184,7 @@ button {
   cursor: pointer;
 }
 a {
-  color: var(--ind2);
+  color: var(--accent);
 }
 :focus-visible {
   outline: 3px solid var(--red);
@@ -254,8 +254,8 @@ legend {
   user-select: none;
 }
 .chips input:checked + label {
-  background: var(--ind2);
-  border-color: var(--ind2);
+  background: var(--accent);
+  border-color: var(--accent);
   color: var(--bg);
 }
 #lAllL {
@@ -393,13 +393,13 @@ button.hrow::before {
   grid-row: 1;
   font-size: 20px;
   line-height: 1;
-  color: var(--ind2);
+  color: var(--accent);
   justify-self: end;
 }
 button.hrow:hover,
 button.hrow:focus-visible {
-  border-color: var(--ind2);
-  box-shadow: 0 0 0 1px var(--ind2);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 button.hrow:hover::before {
   transform: translateX(2px);
@@ -413,7 +413,7 @@ button.hrow:hover::before {
 .bar i {
   display: block;
   height: 100%;
-  background: var(--ind2);
+  background: var(--accent);
 }
 .weak {
   display: flex;
@@ -445,7 +445,7 @@ button.hrow:hover::before {
   top: calc(100% + 6px);
   transform: translateX(-50%);
   white-space: nowrap;
-  background: var(--ind);
+  background: var(--indigo);
   color: #fff;
   box-shadow: 0 2px 8px rgb(0 0 0/0.18);
   font:
@@ -531,7 +531,7 @@ button.hrow:hover::before {
   height: 96px;
   border-radius: 50%;
   border: 0;
-  background: var(--ind2);
+  background: var(--accent);
   color: var(--bg);
   display: grid;
   place-items: center;
@@ -564,8 +564,9 @@ button.hrow:hover::before {
 .gd {
   position: relative;
   container-type: inline-size;
-  --gl: var(--line);
-  background-image: linear-gradient(var(--gl), var(--gl)), linear-gradient(var(--gl), var(--gl));
+  --grid-line: var(--line);
+  background-image:
+    linear-gradient(var(--grid-line), var(--grid-line)), linear-gradient(var(--grid-line), var(--grid-line));
   background-size:
     1.5px 100%,
     100% 1.5px;
@@ -578,7 +579,7 @@ button.hrow:hover::before {
   content: '';
   position: absolute;
   inset: 14%;
-  border: 1.5px dotted var(--gl);
+  border: 1.5px dotted var(--grid-line);
   border-radius: 2px;
   pointer-events: none;
 }
@@ -599,7 +600,7 @@ button.hrow:hover::before {
   z-index: 1;
 }
 .pad {
-  --gl: light-dark(#d4d1ca, #3a3b44);
+  --grid-line: light-dark(#d4d1ca, #3a3b44);
 }
 .pad .guide {
   position: absolute;
@@ -643,8 +644,8 @@ button.hrow:hover::before {
   color: var(--mute);
 }
 .choices button[aria-pressed='true'] {
-  border-color: var(--ind2);
-  background: var(--sel);
+  border-color: var(--accent);
+  background: var(--selected);
 }
 .read input {
   width: 100%;
@@ -656,13 +657,13 @@ button.hrow:hover::before {
   text-align: center;
 }
 .fbok {
-  color: var(--ind2);
+  color: var(--accent);
 }
 .fbno {
   color: var(--red);
 }
 .choices button.isok {
-  border-color: var(--ind2);
+  border-color: var(--accent);
   border-width: 3px;
 }
 .choices button.isno {
@@ -730,7 +731,7 @@ button.hrow:hover::before {
   text-align: center;
 }
 .r.y .ok {
-  color: var(--ind2);
+  color: var(--accent);
 }
 .r.n .ok {
   color: var(--red);
@@ -799,9 +800,9 @@ button.hrow:hover::before {
   font-weight: 700;
 }
 .mark button[aria-pressed='true'].yes {
-  background: var(--ind2);
+  background: var(--accent);
   color: var(--bg);
-  border-color: var(--ind2);
+  border-color: var(--accent);
 }
 .mark button[aria-pressed='true'].no {
   background: var(--red);
@@ -861,7 +862,7 @@ button.hrow:hover::before {
     height: auto;
   }
   body .prac {
-    --pw: min(440px, calc(100vh - var(--hh, 76px) - 300px));
+    --pad-width: min(440px, calc(100vh - var(--header-height, 76px) - 300px));
   }
 }
 /* quiz fits the window */
@@ -1021,12 +1022,12 @@ body.fit .keys {
     stroke-dashoffset: 1;
     opacity: 0;
     animation:
-      draw var(--d) ease-in-out var(--t) forwards,
-      pop 0.01s var(--t) forwards;
+      draw var(--duration) ease-in-out var(--delay) forwards,
+      pop 0.01s var(--delay) forwards;
   }
   .order:not(.still) g {
     opacity: 0;
-    animation: pop 0.2s var(--t) forwards;
+    animation: pop 0.2s var(--delay) forwards;
   }
 }
 @keyframes draw {
@@ -1040,15 +1041,15 @@ body.fit .keys {
   }
 }
 .prac {
-  --pw: 440px;
-  --rw: max(var(--pw), min(380px, 100%));
+  --pad-width: 440px;
+  --row-width: max(var(--pad-width), min(380px, 100%));
 }
 .prac .pad {
-  max-width: var(--pw);
-  margin: 0 0 0 max(0px, calc((100% - var(--rw)) / 2));
+  max-width: var(--pad-width);
+  margin: 0 0 0 max(0px, calc((100% - var(--row-width)) / 2));
 }
 .prac .tools {
-  max-width: var(--rw);
+  max-width: var(--row-width);
   margin-inline: auto;
   justify-content: flex-start;
 }
@@ -1066,14 +1067,14 @@ body.fit .keys {
 }
 .vol {
   width: 110px;
-  accent-color: var(--ind2);
+  accent-color: var(--accent);
   height: 44px;
   margin: 0;
   cursor: pointer;
 }
 #pRes {
   min-height: 3.1em;
-  max-width: var(--rw);
+  max-width: var(--row-width);
   margin: 8px auto 0;
   text-align: left;
   line-height: 1.55;
@@ -1088,8 +1089,8 @@ body.fit .keys {
   display: block;
   border-radius: 50%;
   background: currentColor;
-  width: var(--bd, 9px);
-  height: var(--bd, 9px);
+  width: var(--brush-dot, 9px);
+  height: var(--brush-dot, 9px);
 }
 #pAuto,
 #qAuto {
@@ -1195,15 +1196,15 @@ body.nogrid .pad.gd::after {
   padding: 4px;
 }
 .grid {
-  --c: min(
-    calc((100cqw - (var(--cols) - 1) * 6px) / var(--cols)),
+  --cell: min(
+    calc((100cqw - (var(--columns) - 1) * 6px) / var(--columns)),
     calc((100cqh - (var(--rows) - 1) * 6px) / var(--rows)),
     96px
   );
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(var(--rows), var(--c));
-  grid-auto-columns: var(--c);
+  grid-template-rows: repeat(var(--rows), var(--cell));
+  grid-auto-columns: var(--cell);
   gap: 6px;
 }
 .grid button {
@@ -1217,10 +1218,10 @@ body.nogrid .pad.gd::after {
   place-items: center;
 }
 .grid button[aria-pressed='true'] {
-  background-color: var(--ind2);
+  background-color: var(--accent);
   color: var(--bg);
-  border-color: var(--ind2);
-  --gl: color-mix(in srgb, var(--bg) 35%, transparent);
+  border-color: var(--accent);
+  --grid-line: color-mix(in srgb, var(--bg) 35%, transparent);
 }
 .grid button:empty {
   visibility: hidden;

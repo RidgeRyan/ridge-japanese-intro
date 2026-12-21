@@ -34,31 +34,31 @@
       <input type="radio" name="mode" id="mRead" value="read"><label for="mRead">Type romaji</label>
     </div></div>
     <div class="frow" role="group" aria-labelledby="gScript"><span class="lab" id="gScript">Script</span><div class="chips">
-      <input type="radio" name="script" id="sH" value="h" checked><label for="sH">Hiragana</label>
-      <input type="radio" name="script" id="sK" value="k"><label for="sK">Katakana</label>
-      <input type="radio" name="script" id="sB" value="b"><label for="sB">Both</label>
+      <input type="radio" name="script" id="sH" value="hiragana" checked><label for="sH">Hiragana</label>
+      <input type="radio" name="script" id="sK" value="katakana"><label for="sK">Katakana</label>
+      <input type="radio" name="script" id="sB" value="both"><label for="sB">Both</label>
     </div></div>
     <div class="frow" role="group" aria-labelledby="gSets"><span class="lab" id="gSets">Kana sets</span><div class="chips">
-      <input type="checkbox" name="set" id="kBasic" value="basic" checked><label for="kBasic">Basic 46</label>
-      <input type="checkbox" name="set" id="kDak" value="dak" checked><label for="kDak">が ぱ dakuten</label>
-      <input type="checkbox" name="set" id="kCombo" value="combo"><label for="kCombo">きゃ combos</label>
+      <input type="checkbox" name="sets" id="kBasic" value="basic" checked><label for="kBasic">Basic 46</label>
+      <input type="checkbox" name="sets" id="kDak" value="dakuten" checked><label for="kDak">が ぱ dakuten</label>
+      <input type="checkbox" name="sets" id="kCombo" value="combo"><label for="kCombo">きゃ combos</label>
     </div></div>
     <div class="frow" role="group" aria-labelledby="gLen"><span class="lab" id="gLen">Length</span><div class="chips">
-      <input type="radio" name="len" id="l10" value="10"><label for="l10">10</label>
-      <input type="radio" name="len" id="l20" value="20" checked><label for="l20">20</label>
-      <input type="radio" name="len" id="l40" value="40"><label for="l40">40</label>
-      <input type="radio" name="len" id="lAll" value="0"><label for="lAll" id="lAllL">All</label>
+      <input type="radio" name="length" id="l10" value="10"><label for="l10">10</label>
+      <input type="radio" name="length" id="l20" value="20" checked><label for="l20">20</label>
+      <input type="radio" name="length" id="l40" value="40"><label for="l40">40</label>
+      <input type="radio" name="length" id="lAll" value="0"><label for="lAll" id="lAllL">All</label>
     </div></div>
     <div class="frow" role="group" aria-labelledby="gDp"><span class="lab" id="gDp" data-tip="ぢ, づ and を sound like じ, ず and お, so their romaji is always shown." tabindex="0">Drawing prompt</span><div class="chips">
-      <input type="radio" name="dp" id="dpS" value="snd" checked><label for="dpS">Sound only</label>
-      <input type="radio" name="dp" id="dpR" value="rom"><label for="dpR">Sound and romaji</label>
+      <input type="radio" name="drawingPrompt" id="dpS" value="sound" checked><label for="dpS">Sound only</label>
+      <input type="radio" name="drawingPrompt" id="dpR" value="romaji"><label for="dpR">Sound and romaji</label>
     </div></div>
     <div class="frow"><label class="lab" for="voiceSel">Voice</label>
       <div class="vrow"><select id="voiceSel"></select><button class="btn" id="voiceTest" type="button">Test</button><label class="volw" data-tip="Volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" class="vol" id="volMenu" min="0" max="100" step="5" aria-label="Volume"></label><p class="note" id="voiceNote"></p></div></div>
     <div class="frow" role="group" aria-labelledby="gOpt"><span class="lab" id="gOpt">Options</span><div class="chips">
-      <input type="checkbox" name="weak" id="weak" checked><label for="weak">More of my missed kana</label>
-      <input type="checkbox" name="auto" id="autoG" checked><label for="autoG">Auto-grade drawings</label>
-      <input type="checkbox" name="instant" id="instant"><label for="instant">Show answers as I go</label>
+      <input type="checkbox" name="favorMissed" id="weak" checked><label for="weak">More of my missed kana</label>
+      <input type="checkbox" name="autoCheck" id="autoG" checked><label for="autoG">Auto-grade drawings</label>
+      <input type="checkbox" name="showAnswers" id="instant"><label for="instant">Show answers as I go</label>
       <input type="checkbox" id="noAuto"><label for="noAuto">Don't auto-play in quizzes</label>
       <input type="checkbox" id="gridOn" checked><label for="gridOn">Grid on pad</label>
     </div></div>
@@ -173,8 +173,8 @@
   <div>
     <div class="pbar">
       <div class="pch"><div class="chips">
-        <input type="radio" name="ps" id="psH" value="h" checked><label for="psH">Hiragana</label>
-        <input type="radio" name="ps" id="psK" value="k"><label for="psK">Katakana</label>
+        <input type="radio" name="practiceScript" id="psH" value="hiragana" checked><label for="psH">Hiragana</label>
+        <input type="radio" name="practiceScript" id="psK" value="katakana"><label for="psK">Katakana</label>
       </div><button type="button" class="arr" id="pHide" aria-pressed="false" aria-label="Hide the kana chart" data-tip="Hide the chart (hover to peek)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
       <div class="pnav"><button type="button" class="arr" id="pgPrev" aria-label="Previous page">‹</button><div id="pgTabs"></div><button type="button" class="arr" id="pgNext" aria-label="Next page">›</button></div>
     </div>

@@ -1,166 +1,182 @@
-import { autoCheck, gradeItem, strokesOf } from '../check';
-import { $, $$, SPEAKER_ICON, esc } from '../dom';
-import { ALT } from '../kana';
+import { checkDrawing, isCorrect, strokesOf } from '../check';
+import { SPEAKER_ICON, escapeHtml, query, queryAll } from '../dom';
+import { ALTERNATIVE_ROMAJI } from '../kana';
 import { paint } from '../pad';
-import { loadResults, putSession, saveResults } from '../store';
-import { S, onShow, show } from '../state';
+import { loadResults, saveResults, saveSession } from '../store';
+import { onShow, show, state } from '../state';
 import { speak } from '../speech';
-import type { Item } from '../types';
-import { readCfg, startQuiz } from './setup';
+import type { Question } from '../types';
+import { readSettings, startQuiz } from './setup';
 
-/** End the quiz: restore first answers of retried questions, auto-check drawings, save and show results. */
-export function finish(): void {
-  const q = S.quiz!;
-  for (const it of q.items) {
-    if (!it.first) continue;
-    it.retry = { n: it.tries || 2, ok: gradeItem(it) === true };
-    it.ans = it.first.ans;
-    it.auto = it.first.auto;
-    delete it.first;
+/** End the quiz: restore first answers of retried questions, check drawings, save and show results. */
+export function finishQuiz(): void {
+  const quiz = state.quiz!;
+  for (const question of quiz.questions) {
+    if (!question.firstTry) continue;
+    question.retry = { attempts: question.attempts || 2, passed: isCorrect(question) === true };
+    question.answer = question.firstTry.answer;
+    question.check = question.firstTry.check;
+    delete question.firstTry;
   }
-  if (S.cfg?.auto !== false) {
-    for (const it of q.items) if (it.type === 'draw' && strokesOf(it).length) it.auto = autoCheck(strokesOf(it), it.k);
+  if (state.settings?.autoCheck !== false) {
+    for (const question of quiz.questions) {
+      const strokes = strokesOf(question);
+      if (question.type === 'draw' && strokes.length) question.check = checkDrawing(strokes, question.kana);
+    }
   }
-  S.res = { items: q.items, id: Date.now(), mode: S.cfg?.mode ?? q.mode };
-  S.quiz = null;
+  state.results = { questions: quiz.questions, id: Date.now(), mode: state.settings?.mode ?? quiz.mode };
+  state.quiz = null;
   record();
-  show('res');
+  show('results');
 }
 
 /** Save the score summary and the full results. */
 function record(): void {
-  const r = S.res!,
-    grades = r.items.map(gradeItem);
-  putSession({
-    id: r.id,
-    t: r.id,
-    mode: r.mode,
-    n: grades.length,
-    ok: grades.filter((g) => g === true).length,
-    pending: grades.filter((g) => g == null).length,
-    miss: r.items.filter((_, i) => grades[i] === false).map((it) => it.k),
+  const results = state.results!;
+  const grades = results.questions.map(isCorrect);
+  saveSession({
+    id: results.id,
+    time: results.id,
+    mode: results.mode,
+    total: grades.length,
+    correct: grades.filter((grade) => grade === true).length,
+    unmarked: grades.filter((grade) => grade == null).length,
+    missed: results.questions.filter((_question, index) => grades[index] === false).map((question) => question.kana),
   });
-  saveResults(r, S.cfg);
+  saveResults(results, state.settings);
 }
 
-function autoCheckLine(it: Item): string {
-  const a = it.auto;
-  if (!a || !strokesOf(it).length) return '';
-  let t = a.ok
+function checkSummary(question: Question): string {
+  const check = question.check;
+  if (!check || !strokesOf(question).length) return '';
+  let summary = check.passed
     ? 'Auto check: matches'
-    : a.looks
-      ? `Auto check: looks more like <span class="jp" style="font-size:18px;color:var(--ink)">${esc(a.looks)}</span>`
+    : check.looksLike
+      ? `Auto check: looks more like <span class="jp" style="font-size:18px;color:var(--ink)">${escapeHtml(check.looksLike)}</span>`
       : 'Auto check: not close enough';
-  if (a.notes?.length) t += ' (' + a.notes.join(', ') + ')';
-  if (it.mark != null && it.mark !== a.ok) t += ' · you overruled it';
-  return '<br>' + t;
+  if (check.notes?.length) summary += ' (' + check.notes.join(', ') + ')';
+  if (question.mark != null && question.mark !== check.passed) summary += ' · you overruled it';
+  return '<br>' + summary;
 }
 
-function itemRow(it: Item, i: number, v: boolean | null): string {
-  const cls = v === true ? 'y' : v === false ? 'n' : '';
-  const sym = v === true ? '○' : v === false ? '×' : '?';
-  const drawn = strokesOf(it).length > 0;
-  let body: string;
-  if (it.type === 'draw') {
-    body =
-      `<div class="pair"><div class="mini gd"><canvas data-i="${i}"></canvas></div>` +
-      `<div class="mini gd jp"><span class="g${it.k.length > 1 ? ' combo' : ''}">${it.k}</span></div></div>` +
-      `<div class="d"><strong>${it.r}</strong> · Drawn${drawn ? '' : ' · left blank'}${autoCheckLine(it)}`;
-  } else if (it.type === 'listen') {
-    body =
-      `<span class="k jp">${it.k}</span><div class="d"><strong>${it.r}</strong> · Heard` +
-      `<br>You picked <span class="jp" style="font-size:20px;color:var(--ink)">${typeof it.ans === 'string' ? esc(it.ans) : 'nothing'}</span>`;
+function questionRow(question: Question, index: number, correct: boolean | null): string {
+  const rowClass = correct === true ? 'y' : correct === false ? 'n' : '';
+  const symbol = correct === true ? '○' : correct === false ? '×' : '?';
+  const drawn = strokesOf(question).length > 0;
+  let details: string;
+  if (question.type === 'draw') {
+    details =
+      `<div class="pair"><div class="mini gd"><canvas data-index="${index}"></canvas></div>` +
+      `<div class="mini gd jp"><span class="g${question.kana.length > 1 ? ' combo' : ''}">${question.kana}</span></div></div>` +
+      `<div class="d"><strong>${question.romaji}</strong> · Drawn${drawn ? '' : ' · left blank'}${checkSummary(question)}`;
+  } else if (question.type === 'listen') {
+    const picked = typeof question.answer === 'string' ? escapeHtml(question.answer) : 'nothing';
+    details =
+      `<span class="k jp">${question.kana}</span><div class="d"><strong>${question.romaji}</strong> · Heard` +
+      `<br>You picked <span class="jp" style="font-size:20px;color:var(--ink)">${picked}</span>`;
   } else {
-    const typed = esc(String(it.ans || '').trim());
-    const alt = ALT[it.r] ? ' (' + ALT[it.r].join(', ') + ')' : '';
-    body = `<span class="k jp">${it.k}</span><div class="d"><strong>${it.r}</strong>${alt} · Read<br>You typed <strong>${typed || 'nothing'}</strong>`;
+    const typed = escapeHtml(String(question.answer || '').trim());
+    const alternatives = ALTERNATIVE_ROMAJI[question.romaji];
+    const alsoAccepted = alternatives ? ' (' + alternatives.join(', ') + ')' : '';
+    details =
+      `<span class="k jp">${question.kana}</span><div class="d"><strong>${question.romaji}</strong>${alsoAccepted} · Read` +
+      `<br>You typed <strong>${typed || 'nothing'}</strong>`;
   }
-  if (it.retry) {
-    body += `<br><small class="rt">${it.retry.ok ? `Right on try ${it.retry.n}` : `Still wrong after ${it.retry.n} tries`}</small>`;
+  if (question.retry) {
+    const retryNote = question.retry.passed
+      ? `Right on try ${question.retry.attempts}`
+      : `Still wrong after ${question.retry.attempts} tries`;
+    details += `<br><small class="rt">${retryNote}</small>`;
   }
-  body += '</div>';
+  details += '</div>';
   const markButtons =
-    it.type === 'draw' && drawn
-      ? `<div class="mark"><button type="button" class="yes" data-m="${i}" data-v="1" aria-pressed="${it.mark === true}">Right</button>` +
-        `<button type="button" class="no" data-m="${i}" data-v="0" aria-pressed="${it.mark === false}">Wrong</button></div>`
+    question.type === 'draw' && drawn
+      ? `<div class="mark"><button type="button" class="yes" data-mark-index="${index}" data-mark="right" aria-pressed="${question.mark === true}">Right</button>` +
+        `<button type="button" class="no" data-mark-index="${index}" data-mark="wrong" aria-pressed="${question.mark === false}">Wrong</button></div>`
       : '';
-  const label = v === true ? 'right' : v === false ? 'wrong' : 'not marked';
+  const label = correct === true ? 'right' : correct === false ? 'wrong' : 'not marked';
   return (
-    `<div class="r ${cls}"><span class="ok" aria-label="${label}">${sym}</span>` +
-    `<div class="what">${body}${markButtons}</div>` +
-    `<button class="say" type="button" data-say="${it.h}" aria-label="Play ${it.r}">${SPEAKER_ICON}</button></div>`
+    `<div class="r ${rowClass}"><span class="ok" aria-label="${label}">${symbol}</span>` +
+    `<div class="what">${details}${markButtons}</div>` +
+    `<button class="say" type="button" data-say="${question.hiragana}" aria-label="Play ${question.romaji}">${SPEAKER_ICON}</button></div>`
   );
 }
 
 function renderResults(): void {
-  const r = S.res!,
-    grades = r.items.map(gradeItem);
-  const right = grades.filter((g) => g === true).length;
-  const unmarked = grades.filter((g) => g == null).length;
-  $('#rScore').textContent = String(right);
-  $('#rOf').textContent = `out of ${grades.length}`;
-  $('#rPend').textContent = unmarked
-    ? `Compare your drawings with the correct kana and mark ${unmarked} more to finish your score.`
-    : r.items.some((it) => it.auto)
+  const results = state.results!;
+  const grades = results.questions.map(isCorrect);
+  const correctCount = grades.filter((grade) => grade === true).length;
+  const unmarkedCount = grades.filter((grade) => grade == null).length;
+  query('#rScore').textContent = String(correctCount);
+  query('#rOf').textContent = `out of ${grades.length}`;
+  query('#rPend').textContent = unmarkedCount
+    ? `Compare your drawings with the correct kana and mark ${unmarkedCount} more to finish your score.`
+    : results.questions.some((question) => question.check)
       ? 'Drawings were checked automatically against stroke shape, direction and order. Tap Right or Wrong to overrule the check, and tap it again to undo.'
       : '';
-  $('#rList').innerHTML = r.items.map((it, i) => itemRow(it, i, grades[i])).join('');
+  query('#rList').innerHTML = results.questions
+    .map((question, index) => questionRow(question, index, grades[index]))
+    .join('');
   // draw the thumbnails once they have a size
   requestAnimationFrame(() => {
-    for (const cv of $$<HTMLCanvasElement>('#rList canvas[data-i]')) {
-      const b = cv.getBoundingClientRect(),
-        dpr = devicePixelRatio || 1;
-      cv.width = b.width * dpr;
-      cv.height = b.height * dpr;
-      paint(cv, strokesOf(r.items[Number(cv.dataset.i)]));
+    for (const canvas of queryAll<HTMLCanvasElement>('#rList canvas[data-index]')) {
+      const box = canvas.getBoundingClientRect();
+      const pixelRatio = devicePixelRatio || 1;
+      canvas.width = box.width * pixelRatio;
+      canvas.height = box.height * pixelRatio;
+      paint(canvas, strokesOf(results.questions[Number(canvas.dataset.index)]));
     }
   });
-  $<HTMLButtonElement>('#again').disabled = !grades.some((g) => g === false);
+  query<HTMLButtonElement>('#again').disabled = !grades.some((grade) => grade === false);
 }
 
 export function initResults(): void {
-  onShow('res', renderResults);
+  onShow('results', renderResults);
 
-  $('#rList').addEventListener('click', (e) => {
-    const target = e.target as Element;
-    const say = target.closest<HTMLElement>('[data-say]');
-    if (say) {
-      speak(say.dataset.say!);
+  query('#rList').addEventListener('click', (event) => {
+    const target = event.target as Element;
+    const sayButton = target.closest<HTMLElement>('[data-say]');
+    if (sayButton) {
+      speak(sayButton.dataset.say!);
       return;
     }
-    const markButton = target.closest<HTMLElement>('[data-m]');
+    const markButton = target.closest<HTMLElement>('[data-mark-index]');
     if (!markButton) return;
-    // Right/Wrong overrule the auto check; tapping the same one again clears it
-    const it = S.res!.items[Number(markButton.dataset.m)],
-      v = markButton.dataset.v === '1';
-    it.mark = it.mark === v ? null : v;
-    const y = scrollY;
+    // Right/Wrong overrule the automatic check; tapping the same one again clears it
+    const question = state.results!.questions[Number(markButton.dataset.markIndex)];
+    const markedRight = markButton.dataset.mark === 'right';
+    question.mark = question.mark === markedRight ? null : markedRight;
+    const scrollPosition = scrollY;
     record();
     renderResults();
-    scrollTo(0, y);
+    scrollTo(0, scrollPosition);
   });
 
-  $('#newq').addEventListener('click', () => {
-    S.res = null;
+  query('#newq').addEventListener('click', () => {
+    state.results = null;
     show('setup');
   });
 
-  $('#again').addEventListener('click', () => {
-    const r = S.res!,
-      grades = r.items.map(gradeItem);
-    const missed = [...new Set(r.items.filter((_, i) => grades[i] === false).map((it) => it.k))];
-    startQuiz({ ...(S.cfg || readCfg()), script: 'b', sets: ['basic', 'dak', 'combo'] }, missed);
+  query('#again').addEventListener('click', () => {
+    const results = state.results!;
+    const grades = results.questions.map(isCorrect);
+    const missed = [
+      ...new Set(
+        results.questions.filter((_question, index) => grades[index] === false).map((question) => question.kana),
+      ),
+    ];
+    startQuiz({ ...(state.settings || readSettings()), script: 'both', sets: ['basic', 'dakuten', 'combo'] }, missed);
   });
 
   // reopen saved results from "Recent quizzes"
-  $('#hist').addEventListener('click', (e) => {
-    const row = (e.target as Element).closest<HTMLElement>('[data-rid]');
+  query('#hist').addEventListener('click', (event) => {
+    const row = (event.target as Element).closest<HTMLElement>('[data-result-id]');
     if (!row) return;
-    const id = Number(row.dataset.rid),
-      saved = loadResults(id);
+    const id = Number(row.dataset.resultId);
+    const saved = loadResults(id);
     if (!saved) return;
-    S.res = { items: saved.items, id, mode: saved.mode };
-    if (saved.cfg && !S.quiz) S.cfg = saved.cfg;
-    show('res');
+    state.results = { questions: saved.questions, id, mode: saved.mode };
+    if (saved.settings && !state.quiz) state.settings = saved.settings;
+    show('results');
   });
 }

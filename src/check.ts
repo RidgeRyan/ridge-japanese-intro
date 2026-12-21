@@ -1,33 +1,38 @@
 import { createGrader } from './grader';
-import { ALL, conv, okRead } from './kana';
-import KVG from './kvg.json';
-import type { AutoResult, Item, Stroke } from './types';
+import { ALL_KANA, inScript, isCorrectRomaji } from './kana';
+import strokeData from './kvg.json';
+import type { CheckResult, Question, Stroke } from './types';
 
-export const grader = createGrader(KVG as Record<string, number[][]>);
+export const grader = createGrader(strokeData as Record<string, number[][]>);
 
 /** Every kana in both scripts, so a drawing is compared against all of them. */
-let candidates: string[] | null = null;
+let allCandidates: string[] | null = null;
 
 /** Check a drawing automatically. Returns null if the check itself failed. */
-export function autoCheck(strokes: Stroke[], kana: string): AutoResult | null {
+export function checkDrawing(strokes: Stroke[], kana: string): CheckResult | null {
   try {
-    candidates ??= [...ALL.map((x) => conv(x, 'h')), ...ALL.map((x) => conv(x, 'k'))];
-    const r = grader.grade(strokes, kana, candidates);
-    return { ok: !!r.ok, looks: r.looks || null, notes: r.notes || [] };
+    allCandidates ??= [
+      ...ALL_KANA.map((entry) => inScript(entry, 'hiragana')),
+      ...ALL_KANA.map((entry) => inScript(entry, 'katakana')),
+    ];
+    const result = grader.grade(strokes, kana, allCandidates);
+    return { passed: result.passed, looksLike: result.looksLike || null, notes: result.notes || [] };
   } catch {
     return null;
   }
 }
 
-/** true = right, false = wrong, null = a drawing still waiting to be marked. */
-export function gradeItem(it: Item): boolean | null {
-  if (it.type === 'draw') {
-    if (!Array.isArray(it.ans) || !it.ans.length) return false;
-    if (it.mark != null) return it.mark;
-    return it.auto ? it.auto.ok : null;
-  }
-  if (it.type === 'listen') return it.ans === it.k;
-  return okRead(it, it.ans);
+export function strokesOf(question: Question): Stroke[] {
+  return Array.isArray(question.answer) ? question.answer : [];
 }
 
-export const strokesOf = (it: Item): Stroke[] => (Array.isArray(it.ans) ? it.ans : []);
+/** true = right, false = wrong, null = a drawing still waiting to be marked. */
+export function isCorrect(question: Question): boolean | null {
+  if (question.type === 'draw') {
+    if (!strokesOf(question).length) return false;
+    if (question.mark != null) return question.mark;
+    return question.check ? question.check.passed : null;
+  }
+  if (question.type === 'listen') return question.answer === question.kana;
+  return isCorrectRomaji(question, question.answer);
+}

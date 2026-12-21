@@ -1,90 +1,111 @@
-import { grader, autoCheck } from '../check';
-import { $, $$, esc, reducedMotion } from '../dom';
-import { ALL, conv, kata, toHira } from '../kana';
+import { checkDrawing, grader } from '../check';
+import { escapeHtml, prefersReducedMotion, query, queryAll } from '../dom';
+import { ALL_KANA, inScript, toHiragana, toKatakana } from '../kana';
 import { createPad } from '../pad';
-import { store } from '../store';
-import { S, onShow, show } from '../state';
+import { KEYS, store } from '../store';
+import { onShow, show, state } from '../state';
 import { practiceSpeak, speak } from '../speech';
-import type { Kana, Script } from '../types';
+import type { Kana, Script, Stroke } from '../types';
 
-const practicePad = createPad($<HTMLCanvasElement>('#pPad'));
+const practicePad = createPad(query<HTMLCanvasElement>('#pPad'));
+
+/** Guide modes from the guide menu. */
+const GUIDE = { none: 0, kana: 1, strokeOrder: 2, animated: 3 } as const;
 
 /* ---------- guides ---------- */
 
 let guideKana: string | null = null;
-let measureCtx: CanvasRenderingContext2D | null = null;
+let measuringContext: CanvasRenderingContext2D | null = null;
+
+function boundsOf(strokes: Stroke[]) {
+  const bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  for (const [pointX, pointY] of strokes.flat()) {
+    bounds.minX = Math.min(bounds.minX, pointX);
+    bounds.minY = Math.min(bounds.minY, pointY);
+    bounds.maxX = Math.max(bounds.maxX, pointX);
+    bounds.maxY = Math.max(bounds.maxY, pointY);
+  }
+  return bounds;
+}
 
 /**
  * Draw the faint kana guide in the same 0..109 box as the KanjiVG stroke-order guide,
  * scaled and centred to that kana's strokes so both guides line up exactly.
  */
-function placeGuide(k: string): void {
-  guideKana = k;
-  const text = $('#pGuide');
-  text.textContent = k;
-  const strokes = grader.refRaw(k);
+function placeKanaGuide(kana: string): void {
+  guideKana = kana;
+  const guideText = query('#pGuide');
+  guideText.textContent = kana;
+  const strokes = grader.referenceStrokes(kana);
   if (!strokes) {
-    text.setAttribute('font-size', '80');
-    text.setAttribute('x', '54.5');
-    text.setAttribute('y', '54.5');
+    guideText.setAttribute('font-size', '80');
+    guideText.setAttribute('x', '54.5');
+    guideText.setAttribute('y', '54.5');
     return;
   }
-  let x0 = 1e9,
-    y0 = 1e9,
-    x1 = -1e9,
-    y1 = -1e9;
-  for (const s of strokes)
-    for (const [x, y] of s) {
-      x0 = Math.min(x0, x);
-      y0 = Math.min(y0, y);
-      x1 = Math.max(x1, x);
-      y1 = Math.max(y1, y);
-    }
-  // allow for the stroke-order line width
-  const pad = 1.6;
-  x0 -= pad;
-  y0 -= pad;
-  x1 += pad;
-  y1 += pad;
+  const target = boundsOf(strokes);
+  // allow for the width of the stroke-order lines
+  const lineAllowance = 1.6;
+  target.minX -= lineAllowance;
+  target.minY -= lineAllowance;
+  target.maxX += lineAllowance;
+  target.maxY += lineAllowance;
 
-  measureCtx ??= document.createElement('canvas').getContext('2d');
-  if (!measureCtx) return;
-  measureCtx.font = '100px "Klee One"';
-  const m = measureCtx.measureText(k);
-  const fx0 = -m.actualBoundingBoxLeft,
-    fx1 = m.actualBoundingBoxRight;
-  const fy0 = -m.actualBoundingBoxAscent,
-    fy1 = m.actualBoundingBoxDescent;
-  const scale = Math.max(x1 - x0, y1 - y0) / Math.max(fx1 - fx0, fy1 - fy0, 1);
-  text.setAttribute('font-size', (100 * scale).toFixed(2));
-  text.setAttribute('x', ((x0 + x1) / 2 - ((fx0 + fx1) / 2) * scale).toFixed(2));
-  text.setAttribute('y', ((y0 + y1) / 2 - ((fy0 + fy1) / 2) * scale).toFixed(2));
+  // measure the glyph's ink at 100px
+  measuringContext ??= document.createElement('canvas').getContext('2d');
+  if (!measuringContext) return;
+  measuringContext.font = '100px "Klee One"';
+  const metrics = measuringContext.measureText(kana);
+  const glyphLeft = -metrics.actualBoundingBoxLeft;
+  const glyphRight = metrics.actualBoundingBoxRight;
+  const glyphTop = -metrics.actualBoundingBoxAscent;
+  const glyphBottom = metrics.actualBoundingBoxDescent;
+
+  const scale =
+    Math.max(target.maxX - target.minX, target.maxY - target.minY) /
+    Math.max(glyphRight - glyphLeft, glyphBottom - glyphTop, 1);
+  const textX = (target.minX + target.maxX) / 2 - ((glyphLeft + glyphRight) / 2) * scale;
+  const textY = (target.minY + target.maxY) / 2 - ((glyphTop + glyphBottom) / 2) * scale;
+  guideText.setAttribute('font-size', (100 * scale).toFixed(2));
+  guideText.setAttribute('x', textX.toFixed(2));
+  guideText.setAttribute('y', textY.toFixed(2));
 }
 
-/** Stroke-order guide: each stroke as a path with a numbered start dot, animated one after another by CSS. */
-function drawOrder(k: string): void {
-  const strokes = grader.refRaw(k) || [];
-  const toPath = (s: number[][]) => {
-    let d = `M${s[0][0]} ${s[0][1]}`;
-    for (let i = 1; i < s.length - 1; i++) {
-      d += `Q${s[i][0]} ${s[i][1]} ${((s[i][0] + s[i + 1][0]) / 2).toFixed(1)} ${((s[i][1] + s[i + 1][1]) / 2).toFixed(1)}`;
-    }
-    const last = s[s.length - 1];
-    return d + `L${last[0]} ${last[1]}`;
-  };
-  const dotScale = k.length > 1 ? 0.6 : 1;
-  let t = 0;
-  $('#pOrder').innerHTML = strokes
-    .map((s, i) => {
-      let L = 0;
-      for (let j = 1; j < s.length; j++) L += Math.hypot(s[j][0] - s[j - 1][0], s[j][1] - s[j - 1][1]);
-      const duration = Math.max(0.25, L / 90);
-      const timing = `--t:${t.toFixed(2)}s;--d:${duration.toFixed(2)}s`;
-      t += duration + 0.25;
+/** SVG path through a stroke's points, smoothed with quadratic curves. */
+function strokePath(stroke: Stroke): string {
+  let path = `M${stroke[0][0]} ${stroke[0][1]}`;
+  for (let index = 1; index < stroke.length - 1; index++) {
+    const midX = ((stroke[index][0] + stroke[index + 1][0]) / 2).toFixed(1);
+    const midY = ((stroke[index][1] + stroke[index + 1][1]) / 2).toFixed(1);
+    path += `Q${stroke[index][0]} ${stroke[index][1]} ${midX} ${midY}`;
+  }
+  const last = stroke[stroke.length - 1];
+  return path + `L${last[0]} ${last[1]}`;
+}
+
+/** Stroke-order guide: each stroke with a numbered start dot, animated one after another by CSS. */
+function drawStrokeOrder(kana: string): void {
+  const strokes = grader.referenceStrokes(kana) || [];
+  // combos are drawn smaller, so their dots are too
+  const dotScale = kana.length > 1 ? 0.6 : 1;
+  let delay = 0;
+  query('#pOrder').innerHTML = strokes
+    .map((stroke, index) => {
+      let length = 0;
+      for (let pointIndex = 1; pointIndex < stroke.length; pointIndex++) {
+        length += Math.hypot(
+          stroke[pointIndex][0] - stroke[pointIndex - 1][0],
+          stroke[pointIndex][1] - stroke[pointIndex - 1][1],
+        );
+      }
+      const duration = Math.max(0.25, length / 90);
+      const timing = `--delay:${delay.toFixed(2)}s;--duration:${duration.toFixed(2)}s`;
+      delay += duration + 0.25;
+      const [startX, startY] = stroke[0];
       return (
-        `<path pathLength="1" d="${toPath(s)}" style="${timing}"/>` +
-        `<g style="${timing}"><circle cx="${s[0][0]}" cy="${s[0][1]}" r="${4 * dotScale}"/>` +
-        `<text x="${s[0][0]}" y="${s[0][1]}" style="font-size:${5 * dotScale}px">${i + 1}</text></g>`
+        `<path pathLength="1" d="${strokePath(stroke)}" style="${timing}"/>` +
+        `<g style="${timing}"><circle cx="${startX}" cy="${startY}" r="${4 * dotScale}"/>` +
+        `<text x="${startX}" y="${startY}" style="font-size:${5 * dotScale}px">${index + 1}</text></g>`
       );
     })
     .join('');
@@ -92,286 +113,307 @@ function drawOrder(k: string): void {
 
 /* ---------- the kana chart, paged sideways ---------- */
 
-interface Page {
+interface ChartPage {
   title: string;
-  cols: number;
+  columns: number;
   rows: number;
+  /** null leaves a gap */
   cells: (Kana | null)[];
 }
 
-const PAGES: Page[] = (() => {
-  // gojūon layout: gaps where や, ゆ and わ rows have no kana
+const PAGES: ChartPage[] = (() => {
+  // gojūon layout: gaps where the や and わ rows have no kana
   const basic: (Kana | null)[] = [];
-  for (const y of ALL.filter((k) => k.set === 'basic')) {
-    basic.push(y);
-    if (y.h === 'や' || y.h === 'ゆ') basic.push(null);
-    if (y.h === 'わ') basic.push(null, null, null);
+  for (const kana of ALL_KANA.filter((entry) => entry.set === 'basic')) {
+    basic.push(kana);
+    if (kana.hiragana === 'や' || kana.hiragana === 'ゆ') basic.push(null);
+    if (kana.hiragana === 'わ') basic.push(null, null, null);
   }
-  const order = 'きぎしじちにひびぴみり';
-  const combos = ALL.filter((k) => k.set === 'combo').sort(
-    (a, b) => order.indexOf(a.h[0]) - order.indexOf(b.h[0]) || 'ゃゅょ'.indexOf(a.h[1]) - 'ゃゅょ'.indexOf(b.h[1]),
+  const startOrder = 'きぎしじちにひびぴみり';
+  const combos = ALL_KANA.filter((entry) => entry.set === 'combo').sort(
+    (first, second) =>
+      startOrder.indexOf(first.hiragana[0]) - startOrder.indexOf(second.hiragana[0]) ||
+      'ゃゅょ'.indexOf(first.hiragana[1]) - 'ゃゅょ'.indexOf(second.hiragana[1]),
   );
   return [
-    { title: 'あ–な', cols: 5, rows: 5, cells: basic.slice(0, 25) },
-    { title: 'は–ん', cols: 6, rows: 5, cells: basic.slice(25) },
-    { title: 'が–ぽ', cols: 5, rows: 5, cells: ALL.filter((k) => k.set === 'dak') },
-    { title: 'きゃ–ちょ', cols: 5, rows: 3, cells: combos.slice(0, 15) },
-    { title: 'にゃ–りょ', cols: 6, rows: 3, cells: combos.slice(15) },
+    { title: 'あ–な', columns: 5, rows: 5, cells: basic.slice(0, 25) },
+    { title: 'は–ん', columns: 6, rows: 5, cells: basic.slice(25) },
+    { title: 'が–ぽ', columns: 5, rows: 5, cells: ALL_KANA.filter((entry) => entry.set === 'dakuten') },
+    { title: 'きゃ–ちょ', columns: 5, rows: 3, cells: combos.slice(0, 15) },
+    { title: 'にゃ–りょ', columns: 6, rows: 3, cells: combos.slice(15) },
   ];
 })();
 
-const scroller = () => $('#pScroll');
+function chartScroller(): HTMLElement {
+  return query('#pScroll');
+}
+
 let chartScript: Script | null = null;
 
 /** Rebuild the chart only when the script changes, so the scroll position stays put. */
 function renderChart(): void {
-  const p = S.prac,
-    sc = scroller();
-  if (chartScript === p.sc && sc.children.length) return;
-  const left = sc.scrollLeft;
-  chartScript = p.sc;
-  sc.innerHTML = PAGES.map((pg) => {
-    const cells = pg.cells.map((y) =>
-      y
-        ? `<button type="button" data-p="${ALL.indexOf(y)}" aria-pressed="false" aria-label="${y.r}" class="gd"><span class="g${y.set === 'combo' ? ' combo' : ''}">${conv(y, p.sc)}</span></button>`
+  const practice = state.practice;
+  const scroller = chartScroller();
+  if (chartScript === practice.script && scroller.children.length) return;
+  const scrollLeft = scroller.scrollLeft;
+  chartScript = practice.script;
+  scroller.innerHTML = PAGES.map((page) => {
+    const cells = page.cells.map((kana) =>
+      kana
+        ? `<button type="button" data-kana-index="${ALL_KANA.indexOf(kana)}" aria-pressed="false" aria-label="${kana.romaji}" class="gd"><span class="g${kana.set === 'combo' ? ' combo' : ''}">${inScript(kana, practice.script)}</span></button>`
         : '<button type="button" tabindex="-1" aria-hidden="true"></button>',
     );
-    return `<section class="pg" aria-label="${pg.title}"><div class="grid jp" style="--cols:${pg.cols};--rows:${pg.rows}">${cells.join('')}</div></section>`;
+    return `<section class="pg" aria-label="${page.title}"><div class="grid jp" style="--columns:${page.columns};--rows:${page.rows}">${cells.join('')}</div></section>`;
   }).join('');
-  $('#pgTabs').innerHTML = PAGES.map(
-    (pg, i) =>
-      `<button type="button" data-pg="${i}" aria-label="Page ${i + 1}">${p.sc === 'k' ? kata(pg.title) : pg.title}</button>`,
+  query('#pgTabs').innerHTML = PAGES.map(
+    (page, index) =>
+      `<button type="button" data-page="${index}" aria-label="Page ${index + 1}">${practice.script === 'katakana' ? toKatakana(page.title) : page.title}</button>`,
   ).join('');
-  sc.style.scrollBehavior = 'auto';
-  sc.scrollLeft = left;
-  sc.style.scrollBehavior = '';
-  markPage();
+  scroller.style.scrollBehavior = 'auto';
+  scroller.scrollLeft = scrollLeft;
+  scroller.style.scrollBehavior = '';
+  markCurrentPage();
 }
 
-const pageIndex = (): number => {
-  const sc = scroller();
-  return Math.round(sc.scrollLeft / (sc.clientWidth || 1));
-};
-
-function markPage(): void {
-  const i = pageIndex();
-  for (const b of $$('#pgTabs button')) b.setAttribute('aria-current', String(Number(b.dataset.pg) === i));
-  $<HTMLButtonElement>('#pgPrev').disabled = i <= 0;
-  $<HTMLButtonElement>('#pgNext').disabled = i >= PAGES.length - 1;
-  S.prac.pg = i;
+function currentPage(): number {
+  const scroller = chartScroller();
+  return Math.round(scroller.scrollLeft / (scroller.clientWidth || 1));
 }
 
-let pageAnim = 0;
-/** Flip to a page with a short ease-out (scroll-snap is paused while it runs). */
-function goToPage(target: number): void {
-  const sc = scroller();
-  const i = Math.max(0, Math.min(PAGES.length - 1, target));
-  const from = sc.scrollLeft,
-    to = i * sc.clientWidth;
-  cancelAnimationFrame(pageAnim);
-  if (from === to || reducedMotion()) {
-    sc.scrollLeft = to;
-    markPage();
+function markCurrentPage(): void {
+  const page = currentPage();
+  for (const tab of queryAll('#pgTabs button'))
+    tab.setAttribute('aria-current', String(Number(tab.dataset.page) === page));
+  query<HTMLButtonElement>('#pgPrev').disabled = page <= 0;
+  query<HTMLButtonElement>('#pgNext').disabled = page >= PAGES.length - 1;
+}
+
+let pageAnimation = 0;
+/** Flip to a page with a short ease-out (scroll snapping is paused while it runs). */
+function goToPage(requested: number): void {
+  const scroller = chartScroller();
+  const page = Math.max(0, Math.min(PAGES.length - 1, requested));
+  const from = scroller.scrollLeft;
+  const to = page * scroller.clientWidth;
+  cancelAnimationFrame(pageAnimation);
+  if (from === to || prefersReducedMotion()) {
+    scroller.scrollLeft = to;
+    markCurrentPage();
     return;
   }
-  sc.style.scrollSnapType = 'none';
-  sc.style.scrollBehavior = 'auto';
-  const t0 = performance.now(),
-    DURATION = 180;
-  const step = (t: number) => {
-    const k = Math.min(1, (t - t0) / DURATION),
-      eased = 1 - (1 - k) ** 3;
-    sc.scrollLeft = from + (to - from) * eased;
-    if (k < 1) pageAnim = requestAnimationFrame(step);
-    else {
-      sc.style.scrollSnapType = '';
-      sc.style.scrollBehavior = '';
-      markPage();
+  scroller.style.scrollSnapType = 'none';
+  scroller.style.scrollBehavior = 'auto';
+  const startTime = performance.now();
+  const durationMs = 180;
+  const step = (now: number) => {
+    const progress = Math.min(1, (now - startTime) / durationMs);
+    const eased = 1 - (1 - progress) ** 3;
+    scroller.scrollLeft = from + (to - from) * eased;
+    if (progress < 1) {
+      pageAnimation = requestAnimationFrame(step);
+    } else {
+      scroller.style.scrollSnapType = '';
+      scroller.style.scrollBehavior = '';
+      markCurrentPage();
     }
   };
-  pageAnim = requestAnimationFrame(step);
+  pageAnimation = requestAnimationFrame(step);
 }
 
 /** Scroll the chart to the page holding a kana, without animating. */
-function jumpToKana(index: number): void {
-  const page = PAGES.findIndex((p) => p.cells.includes(ALL[index]));
+function jumpToKana(kanaIndex: number): void {
+  const page = PAGES.findIndex((chartPage) => chartPage.cells.includes(ALL_KANA[kanaIndex]));
   if (page < 0) return;
   requestAnimationFrame(() => {
-    const sc = scroller();
-    sc.style.scrollBehavior = 'auto';
-    sc.scrollLeft = page * sc.clientWidth;
-    sc.style.scrollBehavior = '';
-    markPage();
+    const scroller = chartScroller();
+    scroller.style.scrollBehavior = 'auto';
+    scroller.scrollLeft = page * scroller.clientWidth;
+    scroller.style.scrollBehavior = '';
+    markCurrentPage();
   });
 }
 
 /* ---------- page ---------- */
 
-const currentKana = (): Kana => ALL[S.prac.i] || ALL[0];
+function currentKana(): Kana {
+  return ALL_KANA[state.practice.index] || ALL_KANA[0];
+}
 
 function renderPractice(): void {
-  $('#pRes').textContent = '';
-  const p = S.prac,
-    x = currentKana(),
-    k = conv(x, p.sc);
-  placeGuide(k);
-  $<HTMLSelectElement>('#pTrace').value = String(p.gm);
-  $<HTMLButtonElement>('#pReplay').disabled = p.gm !== 3;
-  const order = $('#pOrder');
-  order.classList.toggle('still', p.gm === 2);
-  order.classList.toggle('hide', p.gm < 2);
-  if (p.gm >= 2) drawOrder(k);
-  $('#pGuide').classList.toggle('hide', p.gm !== 1);
-  $('#pRom').textContent = x.r;
-  $<HTMLInputElement>(`input[name=ps][value=${p.sc}]`).checked = true;
+  query('#pRes').textContent = '';
+  const practice = state.practice;
+  const kana = currentKana();
+  const shown = inScript(kana, practice.script);
+  placeKanaGuide(shown);
+  query<HTMLSelectElement>('#pTrace').value = String(practice.guideMode);
+  query<HTMLButtonElement>('#pReplay').disabled = practice.guideMode !== GUIDE.animated;
+  const strokeOrder = query('#pOrder');
+  strokeOrder.classList.toggle('still', practice.guideMode === GUIDE.strokeOrder);
+  strokeOrder.classList.toggle('hide', practice.guideMode < GUIDE.strokeOrder);
+  if (practice.guideMode >= GUIDE.strokeOrder) drawStrokeOrder(shown);
+  query('#pGuide').classList.toggle('hide', practice.guideMode !== GUIDE.kana);
+  query('#pRom').textContent = kana.romaji;
+  query<HTMLInputElement>(`input[name=practiceScript][value=${practice.script}]`).checked = true;
   renderChart();
-  for (const b of $$('#pScroll [data-p]')) b.setAttribute('aria-pressed', String(Number(b.dataset.p) === p.i));
+  for (const button of queryAll('#pScroll [data-kana-index]')) {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.kanaIndex) === practice.index));
+  }
 }
 
-function pick(index: number): void {
-  S.prac.i = index;
+function pickKana(kanaIndex: number): void {
+  state.practice.index = kanaIndex;
   practicePad.clear();
   renderPractice();
-  practiceSpeak(ALL[index].h);
+  practiceSpeak(ALL_KANA[kanaIndex].hiragana);
 }
 
-function checkDrawing(): void {
-  const strokes = practicePad.strokes,
-    out = $('#pRes');
+function checkPracticeDrawing(): void {
+  const strokes = practicePad.strokes;
+  const output = query('#pRes');
   if (!strokes.length) {
-    out.textContent = 'Draw the kana first.';
+    output.textContent = 'Draw the kana first.';
     return;
   }
-  const a = autoCheck(strokes, conv(currentKana(), S.prac.sc));
-  out.innerHTML = !a
-    ? 'Could not check this one.'
-    : a.ok
-      ? 'Looks right' + (a.notes.length ? ' (' + a.notes.join(', ') + ')' : '') + '.'
-      : a.looks
-        ? `Looks more like <span class="jp" style="font-size:20px;color:var(--ink)">${esc(a.looks)}</span>. Check the shape and stroke order.`
-        : 'Not close enough. Check the shape and stroke order.';
+  const result = checkDrawing(strokes, inScript(currentKana(), state.practice.script));
+  if (!result) {
+    output.textContent = 'Could not check this one.';
+  } else if (result.passed) {
+    output.textContent = 'Looks right' + (result.notes.length ? ' (' + result.notes.join(', ') + ')' : '') + '.';
+  } else if (result.looksLike) {
+    output.innerHTML = `Looks more like <span class="jp" style="font-size:20px;color:var(--ink)">${escapeHtml(result.looksLike)}</span>. Check the shape and stroke order.`;
+  } else {
+    output.textContent = 'Not close enough. Check the shape and stroke order.';
+  }
 }
 
 /** Open practice on a kana, e.g. from "Missed lately". */
-export function practise(kana: string): void {
-  const h = toHira(kana),
-    i = ALL.findIndex((x) => x.h === h);
-  if (i < 0) return;
-  S.prac.sc = kana === h ? 'h' : 'k';
-  S.prac.i = i;
+export function practiseKana(kana: string): void {
+  const hiragana = toHiragana(kana);
+  const kanaIndex = ALL_KANA.findIndex((entry) => entry.hiragana === hiragana);
+  if (kanaIndex < 0) return;
+  state.practice.script = kana === hiragana ? 'hiragana' : 'katakana';
+  state.practice.index = kanaIndex;
   practicePad.clear();
-  show('prac');
-  jumpToKana(i);
-  practiceSpeak(h);
+  show('practice');
+  jumpToKana(kanaIndex);
+  practiceSpeak(hiragana);
 }
 
 function initToggles(): void {
   // hide the chart so you draw from memory; hovering it peeks (see styles.css)
-  const setHidden = (on: boolean) => {
-    document.body.classList.toggle('hidech', on);
-    store.set('kq.hidech', on);
-    const b = $('#pHide');
-    b.setAttribute('aria-pressed', String(on));
-    b.dataset.tip = on ? 'Show the chart' : 'Hide the chart (hover to peek)';
-    b.setAttribute('aria-label', on ? 'Show the kana chart' : 'Hide the kana chart');
+  const setChartHidden = (hidden: boolean) => {
+    document.body.classList.toggle('hidech', hidden);
+    store.set(KEYS.hideChart, hidden);
+    const button = query('#pHide');
+    button.setAttribute('aria-pressed', String(hidden));
+    button.dataset.tip = hidden ? 'Show the chart' : 'Hide the chart (hover to peek)';
+    button.setAttribute('aria-label', hidden ? 'Show the kana chart' : 'Hide the kana chart');
   };
-  setHidden(store.get<boolean>('kq.hidech', false) === true);
-  $('#pHide').addEventListener('click', () => setHidden(!document.body.classList.contains('hidech')));
+  setChartHidden(store.get<boolean>(KEYS.hideChart, false));
+  query('#pHide').addEventListener('click', () => setChartHidden(!document.body.classList.contains('hidech')));
 
   // grid lines on both drawing pads
-  const setGrid = (on: boolean) => {
-    document.body.classList.toggle('nogrid', !on);
-    store.set('kq.grid', on);
-    $('#pGrid').textContent = on ? 'Grid: on' : 'Grid: off';
-    $('#pGrid').setAttribute('aria-pressed', String(on));
-    $<HTMLInputElement>('#gridOn').checked = on;
+  const setGrid = (visible: boolean) => {
+    document.body.classList.toggle('nogrid', !visible);
+    store.set(KEYS.grid, visible);
+    query('#pGrid').textContent = visible ? 'Grid: on' : 'Grid: off';
+    query('#pGrid').setAttribute('aria-pressed', String(visible));
+    query<HTMLInputElement>('#gridOn').checked = visible;
   };
-  setGrid(store.get<boolean>('kq.grid', true) !== false);
-  $('#pGrid').addEventListener('click', () => setGrid(document.body.classList.contains('nogrid')));
-  $('#gridOn').addEventListener('change', (e) => {
-    e.stopPropagation();
-    setGrid((e.target as HTMLInputElement).checked);
+  setGrid(store.get<boolean>(KEYS.grid, true));
+  query('#pGrid').addEventListener('click', () => setGrid(document.body.classList.contains('nogrid')));
+  query('#gridOn').addEventListener('change', (event) => {
+    event.stopPropagation(); // not part of the quiz settings form
+    setGrid((event.target as HTMLInputElement).checked);
+  });
+}
+
+function initChartNavigation(): void {
+  query('#pScroll').addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>('[data-kana-index]');
+    if (!button) return;
+    pickKana(Number(button.dataset.kanaIndex));
+    // on narrow screens the pad is above the chart, so bring it into view
+    if (matchMedia('(max-width:760px)').matches) {
+      query('#vPrac .ptitle').scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
+  });
+
+  let scrollTimer = 0;
+  query('#pScroll').addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = window.setTimeout(markCurrentPage, 80);
+  });
+
+  // the mouse wheel flips whole pages
+  let wheelLockedUntil = 0;
+  let wheelDistance = 0;
+  query('#pScroll').addEventListener(
+    'wheel',
+    (event) => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return; // sideways trackpad swipe: let it scroll
+      event.preventDefault();
+      const now = Date.now();
+      if (now < wheelLockedUntil) return;
+      wheelDistance += event.deltaY;
+      if (Math.abs(wheelDistance) < 30) return;
+      const direction = wheelDistance > 0 ? 1 : -1;
+      wheelDistance = 0;
+      wheelLockedUntil = now + 260;
+      goToPage(currentPage() + direction);
+    },
+    { passive: false },
+  );
+
+  query('#pgTabs').addEventListener('click', (event) => {
+    const tab = (event.target as Element).closest<HTMLElement>('[data-page]');
+    if (tab) goToPage(Number(tab.dataset.page));
+  });
+  query('#pgPrev').addEventListener('click', () => goToPage(currentPage() - 1));
+  query('#pgNext').addEventListener('click', () => goToPage(currentPage() + 1));
+  addEventListener('keydown', (event) => {
+    const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '');
+    if (state.view !== 'practice' || typing) return;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      goToPage(currentPage() - 1);
+    }
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      goToPage(currentPage() + 1);
+    }
   });
 }
 
 export function initPractice(): void {
-  onShow('prac', renderPractice);
+  onShow('practice', renderPractice);
   initToggles();
+  initChartNavigation();
   // re-fit the kana guide once the font has loaded
   document.fonts
     ?.load('100px "Klee One"', 'あア')
-    .then(() => guideKana && placeGuide(guideKana))
+    .then(() => guideKana && placeKanaGuide(guideKana))
     .catch(() => {});
 
-  $('#pScroll').addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('[data-p]');
-    if (!b) return;
-    pick(Number(b.dataset.p));
-    if (matchMedia('(max-width:760px)').matches) {
-      $('#vPrac .ptitle').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
-    }
-  });
-  let scrollTimer = 0;
-  $('#pScroll').addEventListener('scroll', () => {
-    clearTimeout(scrollTimer);
-    scrollTimer = window.setTimeout(markPage, 80);
-  });
-  // the mouse wheel flips whole pages
-  let wheelLock = 0,
-    wheelAcc = 0;
-  $('#pScroll').addEventListener(
-    'wheel',
-    (e) => {
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // trackpad sideways swipe: let it scroll
-      e.preventDefault();
-      const now = Date.now();
-      if (now < wheelLock) return;
-      wheelAcc += e.deltaY;
-      if (Math.abs(wheelAcc) < 30) return;
-      const dir = wheelAcc > 0 ? 1 : -1;
-      wheelAcc = 0;
-      wheelLock = now + 260;
-      goToPage(pageIndex() + dir);
-    },
-    { passive: false },
-  );
-  $('#pgTabs').addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('[data-pg]');
-    if (b) goToPage(Number(b.dataset.pg));
-  });
-  $('#pgPrev').addEventListener('click', () => goToPage(pageIndex() - 1));
-  $('#pgNext').addEventListener('click', () => goToPage(pageIndex() + 1));
-  addEventListener('keydown', (e) => {
-    if (S.view !== 'prac' || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      goToPage(pageIndex() - 1);
-    }
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      goToPage(pageIndex() + 1);
-    }
-  });
-
-  $('#pSay').addEventListener('click', () => speak(currentKana().h));
-  $('#pCheck').addEventListener('click', checkDrawing);
-  $('#pUndo').addEventListener('click', () => practicePad.undo());
-  $('#pClr').addEventListener('click', () => practicePad.clear());
-  $('#pReplay').addEventListener('click', () => drawOrder(conv(currentKana(), S.prac.sc)));
-  $('#pTrace').addEventListener('change', (e) => {
-    S.prac.gm = Number((e.target as HTMLSelectElement).value);
+  query('#pSay').addEventListener('click', () => speak(currentKana().hiragana));
+  query('#pCheck').addEventListener('click', checkPracticeDrawing);
+  query('#pUndo').addEventListener('click', () => practicePad.undo());
+  query('#pClr').addEventListener('click', () => practicePad.clear());
+  query('#pReplay').addEventListener('click', () => drawStrokeOrder(inScript(currentKana(), state.practice.script)));
+  query('#pTrace').addEventListener('change', (event) => {
+    state.practice.guideMode = Number((event.target as HTMLSelectElement).value);
     renderPractice();
   });
-  $('#pRand').addEventListener('click', () => pick(Math.floor(Math.random() * ALL.length)));
-  for (const input of $$<HTMLInputElement>('input[name=ps]')) {
-    input.addEventListener('change', () => {
-      S.prac.sc = input.value as Script;
+  query('#pRand').addEventListener('click', () => pickKana(Math.floor(Math.random() * ALL_KANA.length)));
+  for (const radio of queryAll<HTMLInputElement>('input[name=practiceScript]')) {
+    radio.addEventListener('change', () => {
+      state.practice.script = radio.value as Script;
       practicePad.clear();
       renderPractice();
     });
   }
-  $('#tabPrac').addEventListener('click', () => {
+  query('#tabPrac').addEventListener('click', () => {
     practicePad.clear();
-    show('prac');
+    show('practice');
   });
 }

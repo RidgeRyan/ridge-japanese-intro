@@ -34,7 +34,7 @@ from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceMod
 # the kana list lives in src/kana.ts
 s = open(a.kana, encoding='utf8').read()
 basic = re.search(r"const BASIC =\s*'([^']+)'", s).group(1).split()[0::2]
-dak = re.search(r"const DAK =\s*'([^']+)'", s).group(1).split()[0::2]
+dak = re.search(r"const DAKUTEN =\s*'([^']+)'", s).group(1).split()[0::2]
 combos = [c + x for c in 'きぎにひびぴみりしじち' for x in 'ゃゅょ']
 items = basic + dak + combos
 

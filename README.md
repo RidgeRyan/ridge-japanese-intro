@@ -1,6 +1,6 @@
 # Ridge's Japanese Intro
 
-Two small sites I built to practise my Japanese, Ridge's Kana Check and Ridge's Kanji Check:
+Two small sites I built to practice my Japanese, Ridge's Kana Check and Ridge's Kanji Check:
 
 - **Kana Check** quizzes you on what kana sound like, has you draw them from memory, and only tells you how you did once the quiz is over.
 - **Kanji Check** teaches three jōyō kanji a day and quizzes you on the last nine, until you know all 2,136 well.

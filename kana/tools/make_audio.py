@@ -12,7 +12,7 @@ Requirements:
   - ffmpeg on your PATH
 
 Usage:
-  python tools/make_audio.py --vvm path/to/0.vvm --dict path/to/open_jtalk_dic_utf_8-1.11 \
+  python kana/tools/make_audio.py --vvm path/to/0.vvm --dict path/to/open_jtalk_dic_utf_8-1.11 \
       --onnxruntime path/to/libvoicevox_onnxruntime.so [--style 8]
 
 Style 8 is 春日部つむぎ (normal). If you publish anything made with these clips,

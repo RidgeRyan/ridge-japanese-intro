@@ -1,14 +1,36 @@
-Third-party material in Ridge's Kana Check
-==========================================
+Third-party material in Ridge's Kana Check and Ridge's Kanji Check
+===================================================================
 
 KanjiVG stroke data
 -------------------
-src/kvg.json (also bundled into index.html) holds stroke data derived from KanjiVG
+kana/src/kvg.json and kanji/data/strokes.json (also bundled into kana/index.html
+and kanji/index.html) hold stroke data derived from KanjiVG
 (https://kanjivg.tagaini.net/), copyright Ulrich Apel and contributors,
 licensed under Creative Commons Attribution-Share Alike 3.0
 (https://creativecommons.org/licenses/by-sa/3.0/).
 Changes: stroke paths were sampled into short lists of integer points and
 stored as compact JSON. This derived data is shared under the same license.
+
+Kanji and word data
+-------------------
+kanji/data/kanji.json and kanji/tools/words.json (the first is also bundled
+into kanji/index.html) hold readings, meanings, grades and words from Kanjium
+(https://github.com/mifunetoshiro/kanjium), licensed under Creative Commons
+Attribution-Share Alike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+Kanjium uses the KANJIDIC and JMdict files, which are the property of the
+Electronic Dictionary Research and Development Group (https://www.edrdg.org/)
+and are used in conformance with the Group's licence.
+Changes: a selection of words for each kanji, with shortened meanings. This
+derived data is shared under the same license.
+
+Sentences
+---------
+Most example sentences and translations in those two files come from Tatoeba
+(https://tatoeba.org/), licensed under Creative Commons Attribution 2.0 France
+(https://creativecommons.org/licenses/by/2.0/fr/). The "source" number in
+words.json is the Tatoeba sentence number, so each author can be found at
+https://tatoeba.org/sentences/show/NUMBER.
+Changes: furigana and markers for the practised word were added.
 
 Fonts
 -----
@@ -17,9 +39,9 @@ under the SIL Open Font License 1.1. No font files are included in this repo.
 
 VOICEVOX audio (optional, not included)
 ---------------------------------------
-tools/make_audio.py generates kana clips with VOICEVOX
-(https://voicevox.hiroshiba.jp/) using the 春日部つむぎ voice. The clips are not
-part of this repository. If you generate them:
+kana/tools/make_audio.py and kanji/tools/make_audio.py generate clips with
+VOICEVOX (https://voicevox.hiroshiba.jp/) using the 春日部つむぎ voice. The clips
+are not part of this repository. If you generate them:
   - Show the credit "VOICEVOX:春日部つむぎ" wherever the audio is used.
   - Follow the VOICEVOX voice model terms (https://github.com/VOICEVOX/voicevox_vvm)
     and the 春日部つむぎ terms (https://tsumugi-official.studio.site/rule).

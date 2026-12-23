@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--
+Ridge's Kanji Check
+
+MIT License
+
+Copyright (c) 2026 RidgeRyan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are not covered by this license; see Credits on the Updates page.
+-->
+<meta charset="utf-8">
+<title>Ridge's Kanji Check</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body class="isLoading">
+<header><div class="inner">
+  <h1><button type="button" id="home"><span class="seal" lang="ja">字</span>Ridge's Kanji Check</button></h1>
+  <nav role="tablist">
+    <button type="button" role="tab" data-tab="today" aria-selected="true">Today</button>
+    <button type="button" role="tab" data-tab="browse" aria-selected="false">All kanji</button>
+    <button type="button" role="tab" data-tab="settings" aria-selected="false">Settings</button>
+    <button type="button" role="tab" data-tab="updates" aria-selected="false">Updates</button>
+  </nav>
+  <a class="sister" href="../kana/index.html#home" aria-label="Switch to Ridge's Kana Check" data-tip="Switch to Kana"><span class="jp" lang="ja" aria-hidden="true">か</span><span class="name">Kana</span></a>
+</div></header>
+
+<main>
+<div id="loading"><p id="loadNote">Loading 2,136 kanji…</p><div class="bar"><i id="loadBar"></i></div></div>
+
+<section id="todayView" hidden>
+  <div class="column">
+    <div class="panel">
+      <h2>Today’s kanji</h2>
+      <div id="lessonCards"></div>
+      <div class="actions"><button type="button" class="button main" id="startLesson">Start lesson</button><span class="note" id="lessonNote"></span></div>
+    </div>
+    <div class="panel">
+      <h2>Quiz on your last 9</h2>
+      <div id="recentKanji" class="tiles"></div>
+      <div class="actions"><button type="button" class="button main" id="resumeQuiz" hidden>Resume quiz</button><button type="button" class="button" id="startQuiz">Start quiz</button><span class="note" id="quizNote"></span></div>
+    </div>
+  </div>
+  <aside class="column">
+    <div class="panel">
+      <h2>Progress</h2>
+      <p class="tally"><b id="knownCount">0</b> <span id="totalCount"></span></p>
+      <div class="bar two"><i id="knownBar"></i><i id="learningBar"></i></div>
+      <p class="note" id="progressNote"></p>
+      <p class="note" id="savedNote">Progress is saved in this browser.</p>
+    </div>
+    <div class="panel">
+      <h2>Recent quizzes</h2>
+      <div id="recentQuizzes"></div>
+    </div>
+  </aside>
+</section>
+
+<section id="studyView" hidden>
+  <div class="studyTop">
+    <button type="button" class="button" id="studyBack">‹ Today</button><span id="studyStep"></span>
+    <span class="spacer"></span>
+    <button type="button" class="button" id="studyUndoSkip" hidden>Undo</button>
+    <button type="button" class="button" id="studyKnown">I already know this</button>
+    <span class="pager"><button type="button" class="button arrow" id="studyPrevious" aria-label="Previous kanji">‹</button><button type="button" class="button arrow" id="studyNext" aria-label="Next kanji">›</button></span>
+    <button type="button" class="button main" id="lessonDone">Got it, next</button>
+  </div>
+  <div class="studyBody">
+    <div class="drawing">
+      <div class="pad"><svg id="studyGuide" viewBox="0 0 109 109" aria-hidden="true"></svg><canvas id="studyPad" aria-label="Drawing pad"></canvas></div>
+      <div class="tools">
+        <button type="button" class="button" id="studyUndo">Undo</button><button type="button" class="button" id="studyClear">Clear</button><button type="button" class="button brush" id="studyBrush" data-tip="Brush: medium"><i></i></button><button type="button" class="button" id="studyCheckButton">Check</button>
+      </div>
+      <div class="tools">
+        <select class="button" id="guideMenu" aria-label="Guide"><option value="none">No guide</option><option value="kanji">Kanji guide</option><option value="order">Stroke order</option><option value="animated">Animated</option></select><button type="button" class="button" id="guideReplay">Replay</button><label class="toggle"><input type="checkbox" class="toggleGrid">Grid</label>
+      </div>
+      <p class="note" id="studyCheck" aria-live="polite"></p>
+    </div>
+    <div id="studyDetails" tabindex="-1">
+      <div class="identity"><span class="jp" lang="ja" id="studyKanji"></span><div><h2 id="studyMeaning"></h2><p id="studyAlso"></p><p class="note" id="studyFacts"></p></div></div>
+      <dl id="studyReadings"></dl>
+      <div class="trick"><h3>How to remember it</h3><p id="studyTrick"></p></div>
+      <div class="listening"><label class="toggle"><input type="checkbox" id="toggleFurigana">Furigana</label><label class="toggle"><input type="checkbox" id="toggleEnglish">English</label><button type="button" class="button auto" id="studyAuto">Auto-play: off</button><label class="volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" min="0" max="100" step="5" aria-label="Volume"></label></div>
+      <div id="studyWords"></div>
+    </div>
+  </div>
+</section>
+
+<section id="quizView" hidden>
+  <div class="quizTop"><span id="quizCount"></span><div class="bar"><i id="quizBar"></i></div><button type="button" class="button auto" id="quizAuto">Auto-play: on</button><button type="button" class="button" id="quizQuit">Quit</button></div>
+  <div class="quizBody">
+    <div class="prompt">
+      <p id="quizAsk"></p>
+      <div id="quizWord"></div>
+      <button type="button" class="play" id="quizPlay" aria-label="Play sound"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+    </div>
+    <div class="answer">
+      <div id="answerDraw">
+        <div class="pad"><canvas id="quizPad" aria-label="Drawing pad"></canvas></div>
+        <div class="tools"><button type="button" class="button" id="quizUndo">Undo</button><button type="button" class="button" id="quizClear">Clear</button><button type="button" class="button brush" id="quizBrush" data-tip="Brush: medium"><i></i></button></div>
+      </div>
+      <div id="answerMeaning"></div>
+      <div id="answerReading"><input id="readingInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Reading" placeholder="reading"></div>
+      <p class="keys" id="quizKeys"></p>
+    </div>
+  </div>
+  <div class="quizFoot"><span class="note" id="quizFeedback" aria-live="polite"></span><button type="button" class="button" id="quizRetry" hidden>Try again</button><button type="button" class="button main" id="quizNext">Next</button></div>
+</section>
+
+<section id="resultsView" hidden>
+  <div class="resultTop"><p class="tally"><b id="resultScore"></b> <span id="resultTotal"></span></p><span class="spacer"></span><button type="button" class="button" id="resultRetry">Quiz the ones I missed</button><button type="button" class="button main" id="resultMenu">Back to main menu</button></div>
+  <p class="note">A kanji counts as right when all its questions are. If the check got one wrong, tap Right or Wrong to correct it.</p>
+  <div id="resultList"></div>
+</section>
+
+<section id="browseView" hidden>
+  <div class="browseTop"><input id="chartSearch" type="search" placeholder="Search: 水, water, みず" aria-label="Search kanji"><div id="gradeTabs"></div></div>
+  <div id="chart"></div>
+  <div class="browseFoot"><span class="legend"><i class="new"></i>New <i class="learning"></i>Learning <i class="known"></i>Known well</span><span class="note" id="chartNote"></span><span class="spacer"></span><span class="pager"><button type="button" class="button arrow" id="pagePrevious" aria-label="Previous page">‹</button><span id="pageLabel"></span><button type="button" class="button arrow" id="pageNext" aria-label="Next page">›</button></span></div>
+  <div id="gradeQuiz" role="group" aria-labelledby="gradeQuizTitle"><b id="gradeQuizTitle"></b><div class="chips">
+    <input type="radio" name="gradeQuizSize" id="gradeQuiz10" value="10"><label for="gradeQuiz10">10</label>
+    <input type="radio" name="gradeQuizSize" id="gradeQuiz20" value="20"><label for="gradeQuiz20">20</label>
+    <input type="radio" name="gradeQuizSize" id="gradeQuiz40" value="40"><label for="gradeQuiz40">40</label>
+    <input type="radio" name="gradeQuizSize" id="gradeQuizEvery" value="0"><label for="gradeQuizEvery" id="gradeQuizAll">All</label>
+  </div><span class="note" id="gradeQuizNote" aria-live="polite"></span><button type="button" class="button main" id="gradeQuizStart">Start quiz</button></div>
+</section>
+
+<section id="settingsView" hidden>
+  <div class="row" role="group" aria-labelledby="orderLabel"><b id="orderLabel">New kanji</b><div class="chips">
+    <input type="radio" name="order" id="orderGrade" value="grade"><label for="orderGrade">By school grade</label>
+    <input type="radio" name="order" id="orderFrequency" value="frequency"><label for="orderFrequency">Most used first</label>
+  </div></div>
+  <div class="row" role="group" aria-labelledby="kindsLabel"><b id="kindsLabel">Quiz questions</b><div class="chips">
+    <input type="checkbox" name="kinds" id="kindDraw" value="draw"><label for="kindDraw">Draw the kanji</label>
+    <input type="checkbox" name="kinds" id="kindMeaning" value="meaning"><label for="kindMeaning">Pick the meaning</label>
+    <input type="checkbox" name="kinds" id="kindReading" value="reading"><label for="kindReading">Type the reading</label>
+  </div></div>
+  <div class="row" role="group" aria-labelledby="optionLabel"><b id="optionLabel">Options</b><div class="chips">
+    <input type="checkbox" id="showAnswers"><label for="showAnswers">Show answers as I go</label>
+    <input type="checkbox" class="toggleGrid" id="gridSetting"><label for="gridSetting">Grid on pad</label>
+  </div></div>
+  <div class="row"><b><label for="voiceMenu">Voice</label></b><div class="voice"><select class="button" id="voiceMenu"></select><button type="button" class="button" id="voiceTest">Test</button><label class="volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" min="0" max="100" step="5" aria-label="Volume"></label></div></div>
+  <p class="note">Changes apply to the next quiz you start.</p>
+</section>
+
+<section id="updatesView" hidden>
+  <div class="about">
+    <section>
+      <h2>How it works</h2>
+      <ul>
+        <li>Learn three new kanji a day. Missed days don’t pile up.</li>
+        <li>The daily quiz covers the last nine kanji you learned. You draw each one, then either pick its meaning or type a reading, taking turns by day.</li>
+        <li>A kanji is known well after three quiz days in a row without a miss. The three dots under it show how far along it is.</li>
+        <li>Kanji that leave the last nine before you know them well keep coming back, up to six per quiz.</li>
+        <li>Only the first quiz of the day counts, so you can repeat it as often as you like.</li>
+        <li>Every grade on the All kanji page has its own quiz, with kanji picked at random. It’s practice, so it doesn’t change the dots.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Known limits</h2>
+      <ul>
+        <li>The drawing check was tuned on simulated handwriting. Tap Right on the results page when it rejects a good drawing.</li>
+        <li>Kanji that differ only in stroke length, such as 末 and 未, are sometimes mixed up by the check.</li>
+        <li>The right shape in the wrong stroke order passes, with a note.</li>
+        <li>Most sentences come from the Tatoeba collection and their furigana was added by software, so a few may be off.</li>
+        <li>The memory tricks are made-up pictures to help you remember, not the real history of the characters.</li>
+        <li>Your progress, scores and settings are saved only in this browser. They don’t sync between devices, and clearing site data erases them.</li>
+      </ul>
+    </section>
+    <section id="credits" tabindex="-1">
+      <h2>Credits</h2>
+      <ul>
+        <li>Stroke order: <a href="https://kanjivg.tagaini.net/">KanjiVG</a> by Ulrich Apel, CC BY-SA 3.0. The version used here is shared under the same license.</li>
+        <li>Kanji and words: <a href="https://github.com/mifunetoshiro/kanjium">Kanjium</a>, CC BY-SA 4.0, using the KANJIDIC and JMdict files of the <a href="https://www.edrdg.org/">Electronic Dictionary Research and Development Group</a>.</li>
+        <li>Sentences: <a href="https://tatoeba.org/">Tatoeba</a>, CC BY 2.0 FR, plus some written for this site.</li>
+        <li class="clipsOnly">Audio: VOICEVOX:春日部つむぎ. The clips follow the <a href="https://tsumugi-official.studio.site/rule">voice’s own rules</a> and shouldn’t be passed on as sound files.</li>
+        <li>Fonts: Klee One and Zen Kaku Gothic New, SIL Open Font License.</li>
+        <li>Everything else: © 2026 <a href="https://github.com/RidgeRyan/ridge-kana-check">RidgeRyan</a>, <a href="https://opensource.org/license/mit">MIT License</a>. Keep the license text in any copy.</li>
+      </ul>
+    </section>
+  </div>
+  <div class="changes">
+    <div role="navigation" class="contents" aria-label="Change log contents">
+      <h2>Change log</h2>
+      <ol></ol>
+    </div>
+    <article class="day">
+      <h3>December 22, 2026</h3>
+      <ul>
+        <li>Quizzes for every grade on the All kanji page, on 10, 20, 40 or all of its kanji.</li>
+        <li>A button beside the tabs opens Ridge’s Kana Check.</li>
+        <li>The header and columns now sit in the same place as on Ridge’s Kana Check.</li>
+        <li>The change log now has a table of contents, a frame for each day and a Show more button on long days.</li>
+        <li>Progress is now saved only in this browser.</li>
+        <li>Credits have their own frame on this page, and the site is free to use under the MIT License.</li>
+        <li>The footer stays in view, and the Kana button opens that site on its home page.</li>
+      </ul>
+    </article>
+    <article class="day">
+      <h3>December 21, 2026</h3>
+      <ul>
+        <li>First version: daily lessons, the last-nine quiz and all 2,136 jōyō kanji.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+</main>
+<footer><p>Free <span class="long">for anyone </span>to use<span class="long">, change and share for any purpose</span>, <span class="long">under the </span><a href="https://opensource.org/license/mit">MIT License</a>, © 2026 <a href="https://github.com/RidgeRyan/ridge-kana-check">RidgeRyan</a>. <span class="long">The data, audio and fonts have their own terms: see </span><a href="#credits" data-credits>Credits</a>.</p></footer>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

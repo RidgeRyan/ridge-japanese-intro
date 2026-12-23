@@ -2,13 +2,14 @@
   "name": "ridge-kana-check",
   "version": "1.0.0",
   "private": true,
-  "description": "A small single-file app for practising kana: listening and drawing quizzes with an automatic stroke check.",
+  "description": "Two small browser apps for practising Japanese: a kana quiz, and three jōyō kanji a day.",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"src/**/*.{ts,css}\"",
+    "format": "prettier --write \"*/src/**/*.{ts,css}\" \"kanji/tests/*.ts\" build.mjs",
+    "test": "esbuild kanji/tests/check.test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/kanji-check.test.mjs --log-level=error && node node_modules/.cache/kanji-check.test.mjs",
     "check": "tsc --noEmit && node build.mjs"
   },
   "devDependencies": {

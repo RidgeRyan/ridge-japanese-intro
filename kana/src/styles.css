@@ -58,6 +58,94 @@ body.hidech #pScroll .g {
 body.hidech #pPeek {
   display: block;
 }
+/* the romaji button, and the romaji it shows under each kana and page name */
+#pRomaji {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--mute);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#pRomaji[aria-pressed='true'] {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
+#pRomaji[data-tip]::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+@media (max-width: 960px) {
+  .pch {
+    gap: 6px;
+  }
+  .pch .chips {
+    flex-wrap: nowrap;
+  }
+  .pch .chips label {
+    padding-inline: 11px;
+  }
+  #pRomaji {
+    padding: 0 8px;
+  }
+}
+.tileRomaji,
+.tabRomaji {
+  display: none;
+  font-family: 'Zen Kaku Gothic New', system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1;
+}
+/* the kana and its guide lines shrink together to make room, so the tiles keep their size */
+body.showRomaji #pScroll .gd {
+  background-size:
+    1.5px 69.7%,
+    100% 1.5px;
+  background-position:
+    50% 0,
+    0 34.85%;
+}
+body.showRomaji #pScroll .gd::after {
+  inset: 7% 22.15% 37.3%;
+}
+body.showRomaji #pScroll .g {
+  position: absolute;
+  left: 50%;
+  top: 34.85%;
+  transform: translate(-50%, -50%);
+  font-size: 58cqw;
+}
+body.showRomaji #pScroll .g.combo {
+  font-size: 34cqw;
+}
+body.showRomaji .tileRomaji {
+  display: block;
+  position: absolute;
+  inset: auto 0 7%;
+  color: var(--ink);
+  font-size: clamp(12px, 19cqw, 18px);
+  text-align: center;
+}
+body.showRomaji [aria-pressed='true'] > .tileRomaji {
+  color: inherit;
+}
+body.showRomaji #pgTabs button {
+  line-height: 1.1;
+}
+body.showRomaji .tabRomaji {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+}
+body.hidech #pScroll:not(:hover, :has(:focus-visible)) .tileRomaji {
+  opacity: 0;
+}
 body.hidech
   .prac
   > div:last-child:not(:has(.pnav:hover, .pnav :focus-visible, #pScroll:hover, #pScroll :focus-visible))
@@ -72,10 +160,6 @@ body.hidech #pScroll:has(:focus-visible) .g {
 body.hidech #pScroll:hover ~ #pPeek,
 body.hidech #pScroll:has(:focus-visible) ~ #pPeek {
   display: none;
-}
-html {
-  scrollbar-gutter: stable;
-  background: linear-gradient(var(--indigo) var(--header-height, 60px), var(--bg) 0) fixed;
 }
 :root {
   color-scheme: light dark;
@@ -115,65 +199,163 @@ body {
 .jp {
   font-family: 'Klee One', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
 }
+/* Header: kept identical in Ridge's Kana Check and Ridge's Kanji Check, so nothing moves between them */
+html {
+  scrollbar-gutter: stable;
+  background: linear-gradient(#26416b var(--header-height, 59px), var(--bg) 0) fixed;
+}
 header {
-  background: var(--indigo);
-  color: #fff;
-  padding: 10px max(5vw, 16px) 0;
   position: sticky;
   top: 0;
   z-index: 5;
+  background: #26416b;
+  color: #fff;
+  padding: 10px max(4vw, 16px) 0;
 }
-header .in {
-  max-width: 1000px;
+header .inner {
+  max-width: 1080px;
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 8px 24px;
-  justify-content: space-between;
+  gap: 4px 24px;
 }
 h1 {
+  margin: 0 auto 9px 0;
   font:
-    600 clamp(30px, 4vw, 38px)/1.05 'Klee One',
+    600 34px/40px 'Klee One',
     serif;
-  margin: 0 0 10px;
+}
+#home {
   display: flex;
   align-items: center;
   gap: 14px;
+  height: 40px;
+  cursor: pointer;
 }
 h1 .seal {
-  background: var(--red);
-  color: #fff;
-  width: 1.2em;
-  height: 1.2em;
   display: grid;
   place-items: center;
+  width: 40px;
+  height: 40px;
   border-radius: 6px;
-  font-size: 0.8em;
+  background: #d33a2c;
+  font-size: 30px;
+  line-height: 1;
 }
 nav {
   display: flex;
   gap: 4px;
 }
 nav button {
-  background: none;
+  height: 48px;
+  padding: 0 16px;
   border: 0;
+  border-radius: 10px 10px 0 0;
+  background: none;
   color: #cfdaee;
   font: inherit;
   font-weight: 700;
-  padding: 12px 18px;
-  min-height: 44px;
-  border-radius: 10px 10px 0 0;
   cursor: pointer;
 }
 nav button[aria-selected='true'] {
   background: var(--bg);
   color: var(--ink);
 }
+/* the button that opens the other site */
+.sister {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 98px;
+  height: 40px;
+  margin-bottom: 9px;
+  padding: 0 6px;
+  border: 1px solid #7f95bb;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.sister:hover {
+  background: #fff;
+  color: #26416b;
+}
+/* its tooltip opens below the header, in line with the button's right edge */
+.sister[data-tip]::after {
+  top: calc(100% + 15px);
+  right: -1px;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  padding: 6px 9px;
+  border: 1px solid #7f95bb;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.sister .jp {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  background: #d33a2c;
+  color: #fff;
+  font-size: 19px;
+  line-height: 1;
+}
+@media (max-width: 960px) {
+  /* on small screens the button is just its seal */
+  .sister {
+    width: 42px;
+  }
+  .sister .name {
+    display: none;
+  }
+  header .inner {
+    column-gap: 10px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  #home {
+    gap: 10px;
+  }
+  h1 .seal {
+    width: 30px;
+    height: 30px;
+    font-size: 22px;
+  }
+}
+@media (max-width: 760px) {
+  /* on phones the button sits beside the title */
+  .sister {
+    order: 1;
+  }
+  nav {
+    order: 2;
+    width: 100%;
+    justify-content: space-between;
+  }
+  nav button {
+    padding: 0 10px;
+  }
+  h1 {
+    font-size: clamp(20px, 6.2vw, 25px);
+  }
+}
 main {
-  max-width: 1000px;
+  max-width: calc(1080px + 2 * max(4vw, 16px));
   margin: 0 auto;
-  padding: 20px max(5vw, 16px) 40px;
+  padding: 18px max(4vw, 16px) 40px;
+}
+@media (max-width: 760px) {
+  main {
+    padding-top: 12px;
+  }
 }
 button,
 input {
@@ -215,7 +397,7 @@ a {
 .setup {
   display: grid;
   grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
-  gap: 24px;
+  gap: 18px;
 }
 @media (max-width: 760px) {
   .setup {
@@ -278,7 +460,7 @@ h1 {
 .log {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px;
+  gap: 18px;
   align-items: start;
 }
 @media (max-width: 760px) {
@@ -286,23 +468,116 @@ h1 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.log > div {
+/* the left column: one frame for each subject */
+.about {
+  display: grid;
+  gap: 14px;
+}
+.about > section {
   background: var(--card);
   border-radius: 16px;
-  padding: 20px 22px;
+  padding: 16px 18px;
 }
-.log h3 {
-  font-size: 15px;
-  margin: 0 0 6px;
-  color: var(--mute);
+.about h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 1.4;
 }
-.log ul {
+.about ul {
   margin: 0;
   padding-left: 1.2em;
   display: grid;
   gap: 7px;
   font-size: 15px;
   line-height: 1.5;
+}
+#credits {
+  scroll-margin-top: calc(var(--header-height, 59px) + 12px);
+}
+/* Change log: kept identical in Ridge's Kana Check and Ridge's Kanji Check */
+.changes {
+  display: grid;
+  gap: 14px;
+}
+.changes > .contents,
+.changes > .day {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+.changes h2,
+.changes h3 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.4;
+}
+.changes h3 {
+  font-size: 16px;
+}
+.contents ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contents li + li {
+  border-top: 1px solid var(--line);
+}
+.contents button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.contents button:hover .date {
+  text-decoration: underline;
+}
+.contents .count {
+  color: var(--mute);
+  font-weight: 400;
+  font-size: 14px;
+}
+.day {
+  scroll-margin-top: calc(var(--header-height, 59px) + 12px);
+}
+.changes .day ul {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 7px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* a long day is cut short, and its last lines fade out above the button */
+.day.isLong:not(.isOpen) ul {
+  max-height: 270px;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 calc(100% - 80px), transparent);
+}
+.showMore {
+  display: none;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.day.isLong .showMore {
+  display: block;
 }
 .vrow {
   display: flex;
@@ -359,7 +634,8 @@ aside {
   align-self: start;
 }
 aside h2 {
-  font-size: 17px;
+  font-size: 18px;
+  line-height: 1.3;
   margin: 0 0 10px;
 }
 .hist {
@@ -826,7 +1102,6 @@ button.hrow:hover::before {
     height: 100dvh;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
   }
   body.pr header,
   body.pr .warn {
@@ -834,7 +1109,6 @@ button.hrow:hover::before {
   }
   body.pr main {
     flex: 1;
-    min-height: 0;
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -842,7 +1116,6 @@ button.hrow:hover::before {
   }
   body.pr #vPrac {
     flex: 1;
-    min-height: 0;
   }
   .prac > div:first-child {
     align-self: start;
@@ -858,7 +1131,7 @@ button.hrow:hover::before {
   }
   #pScroll {
     flex: 1;
-    min-height: 0;
+    min-height: 240px;
     height: auto;
   }
   body .prac {
@@ -884,16 +1157,62 @@ body.fit main {
   flex-direction: column;
   padding-block: 14px;
 }
-body.pr #credit,
 body.menu .warn {
   display: none !important;
 }
-body.menu #credit,
-body.fit #credit {
-  flex: none;
-  margin: 8px 0 0 !important;
+/* Footer: kept identical in both sites. It stays at the bottom of the window, and main keeps that room free. */
+:root {
+  --footer-height: 34px;
+}
+footer {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 4;
+  height: var(--footer-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--mute);
   font-size: 12px;
-  text-align: center;
+  line-height: 1;
+  white-space: nowrap;
+}
+@media (max-width: 960px) {
+  /* a shorter wording keeps it on one line */
+  footer .long {
+    display: none;
+  }
+}
+footer p {
+  margin: 0;
+}
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+main {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+body main {
+  padding-bottom: calc(var(--footer-height) + 14px) !important;
+}
+@media (max-width: 760px) {
+  /* the quiz fills the space between the header and the footer */
+  body.fit {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body.fit #vQuiz {
+    flex: none !important;
+    height: calc(100dvh - var(--header-height, 111px) - var(--footer-height) - 28px);
+  }
 }
 
 body.menu main {

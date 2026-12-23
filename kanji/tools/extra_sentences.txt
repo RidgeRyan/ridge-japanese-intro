@@ -1,0 +1,415 @@
+挨|挨拶状|あいさつじょう|greeting card; formal notice|引っ越しの挨拶状を友達に送った。|I sent my friends a card about my move.
+尉|中尉|ちゅうい|first lieutenant|中尉は部下に静かに命令した。|The lieutenant quietly gave his men an order.
+椅|車椅子|くるまいす|wheelchair|駅で車椅子の人を手伝った。|I helped a person in a wheelchair at the station.
+緯|経緯|けいい|details; how things came about|事件の経緯を説明してください。|Please explain how the incident came about.
+壱|壱万円|いちまんえん|ten thousand yen (formal)|領収書に「壱万円」と書いてある。|The receipt says "ten thousand yen" in formal numerals.
+茨|茨|いばら|thorn; brier|茨のとげが指に刺さった。|A thorn from the brier stuck in my finger.
+茨|茨城|いばらき|Ibaraki (prefecture)|茨城は納豆で有名です。|Ibaraki is famous for natto.
+咽|咽喉|いんこう|throat|咽喉が痛いので病院へ行った。|My throat hurt, so I went to the hospital.
+咽|咽頭|いんとう|pharynx|医者は咽頭が赤いと言った。|The doctor said my pharynx was red.
+姻|姻族|いんぞく|relatives by marriage|妻の両親は私の姻族です。|My wife's parents are my relatives by marriage.
+淫|淫行|いんこう|indecent conduct|その男は淫行の罪で逮捕された。|The man was arrested for indecent conduct.
+臼|臼|うす|mortar|臼と杵で餅をつく。|We pound rice cakes with a mortar and pestle.
+唄|唄|うた|song (traditional)|祖母は古い唄を歌ってくれた。|My grandmother sang me an old song.
+浦|浦|うら|inlet; bay|小さな船が浦に入ってきた。|A small boat came into the inlet.
+浦|津々浦々|つつうらうら|all over the country|そのうわさは津々浦々に広まった。|The rumor spread to every corner of the country.
+詠|朗詠|ろうえい|recitation of a poem|彼は和歌を朗詠した。|He recited a Japanese poem.
+悦|悦楽|えつらく|joy; pleasure|彼は食の悦楽を知っている。|He knows the pleasures of food.
+謁|謁見|えっけん|audience (with royalty)|大使は女王に謁見した。|The ambassador had an audience with the queen.
+怨|怨念|おんねん|grudge; deep resentment|この城には怨念が残っているそうだ。|They say a deep grudge still haunts this castle.
+艶|艶|つや|gloss; shine|この机は磨くと艶が出る。|This desk shines when you polish it.
+凹|凹凸|おうとつ|unevenness; bumps|この道は凹凸が多い。|This road has many bumps.
+旺|旺然|おうぜん|flourishing; vigorous|町の商売は旺然としている。|Business in the town is flourishing.
+翁|老翁|ろうおう|old man|白いひげの老翁が座っていた。|An old man with a white beard was sitting there.
+翁|翁|おきな|old man (in old tales)|昔、竹を取る翁がいた。|Once upon a time there was an old bamboo cutter.
+億|一億|いちおく|one hundred million|その絵の値段は一億円だ。|The price of the painting is one hundred million yen.
+寡|寡占|かせん|oligopoly|三つの会社が市場を寡占している。|Three companies dominate the market.
+苛|苛酷|かこく|harsh; severe|砂漠の気候は苛酷だ。|The desert climate is harsh.
+蚊|蚊帳|かや|mosquito net|夏は蚊帳の中で寝た。|In summer we slept inside a mosquito net.
+該|該博|がいはく|wide; extensive (knowledge)|教授は該博な知識を持っている。|The professor has extensive knowledge.
+劾|弾劾|だんがい|impeachment|議会は大統領を弾劾した。|Congress impeached the president.
+劾|弾劾裁判|だんがいさいばん|impeachment trial|弾劾裁判は明日始まる。|The impeachment trial starts tomorrow.
+柿|柿|かき|persimmon|秋になると柿が赤くなる。|Persimmons turn red in autumn.
+柿|柿の木|かきのき|persimmon tree|庭に大きな柿の木がある。|There is a big persimmon tree in the garden.
+嚇|威嚇|いかく|threat; intimidation|猫は犬を威嚇した。|The cat tried to scare off the dog.
+嚇|威嚇射撃|いかくしゃげき|warning shot|警官は威嚇射撃をした。|The police officer fired a warning shot.
+殻|貝殻|かいがら|seashell|海で貝殻を拾った。|I picked up seashells by the sea.
+郭|外郭|がいかく|outer wall; outline|城の外郭だけが残っている。|Only the outer wall of the castle remains.
+葛|葛|くず|kudzu (arrowroot)|葛の花は秋に咲く。|Kudzu flowers bloom in autumn.
+褐|茶褐色|ちゃかっしょく|dark brown|熊の毛は茶褐色だった。|The bear's fur was dark brown.
+且|且つ|かつ|and; moreover|彼女は賢く、且つ優しい。|She is smart and, moreover, kind.
+且|尚且つ|なおかつ|and yet; furthermore|この店は安く、尚且つおいしい。|This restaurant is cheap, and good as well.
+釜|茶釜|ちゃがま|tea kettle|茶釜でお湯を沸かす。|I boil water in a tea kettle.
+憾|憾み|うらみ|regret; shortcoming|この本は少し長すぎる憾みがある。|The book's one shortcoming is that it is a little too long.
+棺|棺|かん|coffin|棺の中に花を入れた。|We placed flowers in the coffin.
+棺|石棺|せっかん|stone coffin; sarcophagus|古い墓から石棺が見つかった。|A stone coffin was found in the old tomb.
+韓|韓国語|かんこくご|Korean language|妹は韓国語を習っている。|My little sister is learning Korean.
+玩|玩具|がんぐ|toy|この店は木の玩具を売っている。|This shop sells wooden toys.
+伎|歌舞伎座|かぶきざ|Kabukiza theater|歌舞伎座は銀座にある。|The Kabukiza theater is in Ginza.
+畿|近畿|きんき|Kinki (region around Osaka and Kyoto)|京都は近畿地方にある。|Kyoto is in the Kinki region.
+畿|畿内|きない|the old provinces around the capital|昔、都の周りは畿内と呼ばれた。|Long ago the area around the capital was called Kinai.
+糾|糾弾|きゅうだん|denunciation; censure|市民は市長を糾弾した。|The citizens denounced the mayor.
+峡|峡谷|きょうこく|gorge; canyon|川は深い峡谷を流れる。|The river flows through a deep gorge.
+恭|恭しい|うやうやしい|respectful; reverent|彼は恭しく頭を下げた。|He bowed his head respectfully.
+恭|恭賀新年|きょうがしんねん|Happy New Year (formal)|年賀状に「恭賀新年」と書いた。|I wrote a formal "Happy New Year" on the card.
+矯|矯める|ためる|to straighten; to correct|曲がった枝を矯める。|I straighten the bent branch.
+暁|暁星|ぎょうせい|morning star|東の空に暁星が光っている。|The morning star is shining in the eastern sky.
+僅|僅か|わずか|only a little; slight|財布には僅かなお金しかない。|There is only a little money in my wallet.
+僅|僅差|きんさ|narrow margin|私たちは僅差で勝った。|We won by a narrow margin.
+巾|布巾|ふきん|dishcloth|布巾で皿をふく。|I wipe the plates with a dishcloth.
+錦|錦秋|きんしゅう|autumn in brocade colors|錦秋の京都を訪れた。|I visited Kyoto in its brilliant autumn colors.
+斤|一斤|いっきん|one loaf (of bread)|パンを一斤買ってきて。|Please go buy a loaf of bread.
+斤|斤量|きんりょう|weight|荷物の斤量を量る。|We weigh the baggage.
+琴|琴|こと|koto (Japanese harp)|姉は琴を弾くのが上手だ。|My older sister is good at playing the koto.
+琴|木琴|もっきん|xylophone|子供が木琴をたたいている。|A child is playing the xylophone.
+駒|持ち駒|もちごま|captured shogi piece in hand|彼には持ち駒がもうない。|He has no pieces left in hand.
+虞|虞|おそれ|fear; risk (that something bad happens)|大雨の虞がある。|There is a risk of heavy rain.
+虞|虞|おそれ|fear; risk (that something bad happens)|この川はあふれる虞がある。|This river may overflow.
+隅|一隅|いちぐう|a corner; a nook|庭の一隅に花を植えた。|I planted flowers in a corner of the garden.
+串|串|くし|skewer|肉を串に刺して焼く。|I put the meat on skewers and grill it.
+串|串焼き|くしやき|grilled skewers|祭りで串焼きを食べた。|I ate grilled skewers at the festival.
+窟|巣窟|そうくつ|den; haunt|その建物は泥棒の巣窟だった。|The building was a den of thieves.
+桑|桑|くわ|mulberry|桑の実は黒くて甘い。|Mulberries are black and sweet.
+桑|桑畑|くわばたけ|mulberry field|昔、ここは桑畑だった。|This used to be a mulberry field.
+勲|殊勲|しゅくん|great achievement|彼は試合で殊勲を立てた。|He was the hero of the match.
+薫|薫る|かおる|to be fragrant|風に花が薫る。|The scent of flowers drifts on the wind.
+薫|薫製|くんせい|smoked food|父は魚を薫製にした。|My father smoked the fish.
+郡|郡部|ぐんぶ|rural districts|郡部ではバスが少ない。|There are few buses in rural districts.
+渓|渓谷|けいこく|valley; gorge|渓谷の紅葉は美しい。|The autumn leaves in the valley are beautiful.
+渓|渓流|けいりゅう|mountain stream|渓流で魚を釣った。|I caught a fish in a mountain stream.
+蛍|蛍|ほたる|firefly|夏の夜、蛍が光る。|Fireflies glow on summer nights.
+隙|隙|すき|chance; opening|彼は隙を見て逃げた。|He saw his chance and ran away.
+桁|二桁|ふたけた|two digits; double figures|気温は二桁になった。|The temperature reached double digits.
+弦|弦|つる|bowstring|弓の弦を強く引く。|I pull the bowstring hard.
+舷|舷側|げんそく|side of a ship|波が舷側に当たる。|Waves hit the side of the ship.
+舷|右舷|うげん|starboard|右舷に島が見えた。|An island came into view to starboard.
+碁|囲碁|いご|the game of go|祖父の趣味は囲碁です。|My grandfather's hobby is the game of go.
+侯|侯爵|こうしゃく|marquis|侯爵は大きな城に住んでいた。|The marquis lived in a large castle.
+侯|諸侯|しょこう|feudal lords|王は諸侯を集めた。|The king gathered the feudal lords.
+后|皇太后|こうたいごう|empress dowager|皇太后は国民に手を振った。|The empress dowager waved to the people.
+坑|坑道|こうどう|mine tunnel|坑道の中は暗くて暑い。|It is dark and hot inside the mine tunnel.
+坑|炭坑|たんこう|coal mine|祖父は炭坑で働いていた。|My grandfather worked in a coal mine.
+溝|海溝|かいこう|ocean trench|日本の東に深い海溝がある。|There is a deep ocean trench east of Japan.
+拷|拷問|ごうもん|torture|拷問は法律で禁じられている。|Torture is forbidden by law.
+克|克明|こくめい|detailed; faithful|彼は旅を克明に記録した。|He recorded the trip in detail.
+墾|未墾|みこん|uncultivated|北には未墾の土地が広がる。|Uncultivated land stretches to the north.
+宰|宰相|さいしょう|prime minister|若い宰相が国を変えた。|A young prime minister changed the country.
+斎|斎場|さいじょう|funeral hall|葬式は駅前の斎場で行われる。|The funeral will be held at the hall by the station.
+埼|埼玉県|さいたまけん|Saitama Prefecture|埼玉県は東京の北にある。|Saitama Prefecture is north of Tokyo.
+柵|鉄柵|てっさく|iron fence|鉄柵の向こうに犬がいる。|There is a dog on the other side of the iron fence.
+拶|挨拶|あいさつ|greeting|先生に大きな声で挨拶した。|I greeted the teacher in a loud voice.
+桟|桟道|さんどう|plank path along a cliff|崖に沿って桟道が続く。|A plank path runs along the cliff.
+蚕|養蚕|ようさん|raising silkworms|この村は昔、養蚕で栄えた。|This village once prospered by raising silkworms.
+暫|暫時|ざんじ|for a short while|ここで暫時お待ちください。|Please wait here for a short while.
+伺|伺候|しこう|waiting upon (someone)|家来は毎朝、王に伺候した。|The retainers waited upon the king every morning.
+嗣|嗣子|しし|heir|王には嗣子がいなかった。|The king had no heir.
+嗣|後嗣|こうし|successor; heir|彼は家の後嗣に選ばれた。|He was chosen as the heir of the house.
+祉|社会福祉|しゃかいふくし|social welfare|大学で社会福祉を学んでいる。|I am studying social welfare at university.
+諮|諮る|はかる|to consult (a committee)|計画を委員会に諮る。|We put the plan before the committee.
+賜|恩賜|おんし|gift from the emperor|ここは恩賜公園と呼ばれている。|This is known as an imperial gift park.
+侍|侍従|じじゅう|chamberlain|侍従が王の手紙を運んだ。|The chamberlain carried the king's letter.
+滋|滋味|じみ|rich flavor; nourishment|このスープは滋味に富む。|This soup is full of rich flavor.
+璽|御璽|ぎょじ|imperial seal|書類には御璽が押されている。|The document bears the imperial seal.
+璽|国璽|こくじ|great seal of the state|国璽は大切に保管されている。|The great seal of the state is kept with care.
+漆|漆|うるし|lacquer|この箱には漆が塗ってある。|This box is coated with lacquer.
+爵|公爵|こうしゃく|duke; prince|公爵は馬に乗って現れた。|The duke appeared on horseback.
+珠|珠玉|しゅぎょく|gem; jewel|これは珠玉の短編集だ。|This is a gem of a short story collection.
+儒|儒学|じゅがく|Confucianism|江戸時代に儒学が広まった。|Confucianism spread in the Edo period.
+叔|叔父|おじ|uncle (younger than one's parent)|叔父は父の弟です。|My uncle is my father's younger brother.
+叔|叔母|おば|aunt (younger than one's parent)|叔母がケーキを焼いてくれた。|My aunt baked me a cake.
+淑|淑やか|しとやか|graceful; ladylike|彼女は淑やかに歩く。|She walks gracefully.
+塾|塾|じゅく|cram school|弟は週に三回塾に通う。|My little brother goes to cram school three times a week.
+俊|俊足|しゅんそく|fast runner; swift feet|彼はクラスで一番の俊足だ。|He is the fastest runner in the class.
+俊|俊敏|しゅんびん|quick; agile|猫の動きは俊敏だ。|A cat's movements are quick.
+准|批准|ひじゅん|ratification|国会は条約を批准した。|The Diet ratified the treaty.
+准|准教授|じゅんきょうじゅ|associate professor|彼女は大学の准教授だ。|She is an associate professor at the university.
+殉|殉職|じゅんしょく|death in the line of duty|消防士が火事で殉職した。|A firefighter died in the line of duty in the fire.
+殉|殉教|じゅんきょう|martyrdom|彼は信仰のために殉教した。|He was martyred for his faith.
+遵|遵法|じゅんぽう|obeying the law|遵法の精神は大切だ。|Respect for the law is important.
+升|升|ます|square wooden measuring box|升で酒を飲む。|We drink sake from a square wooden cup.
+升|一升|いっしょう|one sho (about 1.8 liters)|米を一升炊いた。|I cooked one sho of rice.
+彰|顕彰|けんしょう|public honoring|町は彼の功績を顕彰した。|The town publicly honored his achievements.
+抄|抄録|しょうろく|abstract; excerpt|論文の抄録を読んだ。|I read the abstract of the paper.
+昭|昭和|しょうわ|Showa era (1926-1989)|父は昭和の歌が好きだ。|My father likes songs from the Showa era.
+硝|硝酸|しょうさん|nitric acid|硝酸は危険な薬品だ。|Nitric acid is a dangerous chemical.
+硝|硝煙|しょうえん|gunpowder smoke|戦場は硝煙に包まれた。|The battlefield was wrapped in gun smoke.
+礁|環礁|かんしょう|atoll|環礁の海は青く澄んでいる。|The water of the atoll is blue and clear.
+訟|訴訟|そしょう|lawsuit|会社は訴訟を起こした。|The company filed a lawsuit.
+詔|詔|みことのり|imperial decree|天皇の詔が読み上げられた。|The emperor's decree was read aloud.
+詔|詔書|しょうしょ|imperial edict|詔書は博物館に展示されている。|The imperial edict is on display in the museum.
+壌|土壌|どじょう|soil|良い土壌は良い野菜を育てる。|Good soil grows good vegetables.
+醸|醸す|かもす|to brew; to bring about|彼の発言は物議を醸した。|His remark stirred up controversy.
+嘱|嘱託|しょくたく|part-time contract work; commission|父は嘱託として働いている。|My father works on a part-time contract.
+唇|口唇|こうしん|lips (medical)|口唇が乾いて切れた。|My lips became dry and cracked.
+薪|薪炭|しんたん|firewood and charcoal|冬の前に薪炭を集める。|We gather firewood and charcoal before winter.
+仁|仁王|におう|temple guardian king|寺の門に仁王が立っている。|Guardian kings stand at the temple gate.
+腎|肝腎|かんじん|essential; crucial|肝腎な点を忘れていた。|I had forgotten the crucial point.
+須|必須|ひっす|essential; required|水は生き物に必須だ。|Water is essential to living things.
+帥|元帥|げんすい|field marshal|元帥は軍を率いた。|The field marshal led the army.
+帥|総帥|そうすい|supreme leader|彼はその企業グループの総帥だ。|He is the head of that corporate group.
+枢|枢軸|すうじく|axis; pivot|三国は枢軸を結んだ。|The three countries formed an axis.
+杉|杉|すぎ|Japanese cedar|寺の前に高い杉がある。|There is a tall cedar in front of the temple.
+杉|杉並木|すぎなみき|avenue of cedars|杉並木の道を歩いた。|I walked along an avenue of cedars.
+裾|山裾|やますそ|foot of a mountain|山裾に小さな村がある。|There is a small village at the foot of the mountain.
+畝|畝|うね|ridge (in a field)|畑に畝を作って種をまく。|We make ridges in the field and sow seeds.
+畝|畝間|うねま|space between ridges|畝間に水を流す。|We run water between the ridges.
+醒|醒める|さめる|to wake up; to sober up|冷たい風で酔いが醒めた。|The cold wind sobered me up.
+斥|排斥|はいせき|boycott; rejection|外国の品が排斥された。|Foreign goods were boycotted.
+斥|斥候|せっこう|scout|斥候が敵を見つけた。|The scout spotted the enemy.
+脊|脊髄|せきずい|spinal cord|脊髄は脳とつながっている。|The spinal cord is connected to the brain.
+脊|脊椎|せきつい|spine; vertebra|魚には脊椎がある。|Fish have a spine.
+拙|拙い|つたない|clumsy; unskillful|拙い日本語で手紙を書いた。|I wrote a letter in clumsy Japanese.
+拙|稚拙|ちせつ|childish; crude|字は稚拙だが心がこもっている。|The writing is crude, but it is full of heart.
+仙|仙人|せんにん|mountain hermit; immortal|山の奥に仙人が住んでいた。|A hermit lived deep in the mountains.
+漸|漸次|ぜんじ|gradually|景気は漸次よくなっている。|The economy is gradually improving.
+漸|漸減|ぜんげん|gradual decrease|村の人口は漸減している。|The village's population is gradually decreasing.
+塑|可塑性|かそせい|plasticity|粘土には可塑性がある。|Clay has plasticity.
+曽|曽祖父|そうそふ|great-grandfather|曽祖父は百歳まで生きた。|My great-grandfather lived to be a hundred.
+曽|未曽有|みぞう|unprecedented|未曽有の地震が国を襲った。|An unprecedented earthquake struck the country.
+租|租税|そぜい|taxes|国民は租税を納める。|Citizens pay taxes.
+租|租借|そしゃく|lease (of land)|その国は港を租借した。|The country leased the port.
+遡|遡上|そじょう|swimming upstream|秋に鮭が川を遡上する。|Salmon swim up the river in autumn.
+曹|法曹|ほうそう|legal profession|彼女は法曹を目指している。|She is aiming for a career in law.
+燥|焦燥|しょうそう|impatience; frustration|彼の顔には焦燥の色が見えた。|Impatience showed on his face.
+痩|痩身|そうしん|slender body|痩身の男が入ってきた。|A slender man came in.
+藻|藻|も|waterweed|池の底に藻が生えている。|Waterweed grows at the bottom of the pond.
+捉|捕捉|ほそく|capture; detection|レーダーが敵機を捕捉した。|The radar picked up the enemy plane.
+堕|堕落|だらく|corruption; decay|金が彼を堕落させた。|Money corrupted him.
+堆|堆積|たいせき|accumulation; sediment|川の底に砂が堆積する。|Sand builds up on the riverbed.
+堆|堆肥|たいひ|compost|落ち葉から堆肥を作る。|We make compost from fallen leaves.
+胎|胎児|たいじ|fetus|胎児は順調に育っている。|The fetus is growing well.
+逮|逮捕状|たいほじょう|arrest warrant|警察は逮捕状を取った。|The police obtained an arrest warrant.
+滝|滝|たき|waterfall|滝の音が遠くから聞こえる。|The sound of the waterfall can be heard from far away.
+但|但し|ただし|however; provided that|入場は無料。但し、予約が必要。|Admission is free. However, a reservation is required.
+但|但し書き|ただしがき|proviso|契約の但し書きを読んだ。|I read the proviso in the contract.
+嫡|嫡子|ちゃくし|legitimate heir|嫡子が家を継いだ。|The legitimate heir took over the house.
+嫡|嫡男|ちゃくなん|eldest son and heir|彼は武士の嫡男として生まれた。|He was born the eldest son of a samurai.
+衷|衷心|ちゅうしん|bottom of one's heart|衷心よりお礼申し上げます。|I thank you from the bottom of my heart.
+酎|焼酎|しょうちゅう|shochu (distilled liquor)|父は焼酎をお湯で割る。|My father mixes his shochu with hot water.
+酎|酎ハイ|ちゅうはい|shochu highball|酎ハイを一杯ください。|One shochu highball, please.
+弔|弔う|とむらう|to mourn; to hold a service for|村人は死者を弔った。|The villagers mourned the dead.
+弔|弔辞|ちょうじ|condolences; eulogy|友人が弔辞を読んだ。|A friend read the eulogy.
+勅|勅語|ちょくご|imperial rescript|生徒は勅語を暗記した。|The students memorized the imperial rescript.
+勅|勅使|ちょくし|imperial envoy|都から勅使が来た。|An imperial envoy came from the capital.
+捗|進捗|しんちょく|progress|仕事の進捗を報告する。|I report on the progress of the work.
+朕|朕|ちん|I; we (used by an emperor)|「朕は国家なり」と王は言った。|"I am the state," said the king.
+津|津々|しんしん|brimming; full of (interest)|子供たちは興味津々だ。|The children are full of curiosity.
+椎|椎茸|しいたけ|shiitake mushroom|椎茸を薄く切って炒める。|Slice the shiitake thinly and fry them.
+塚|貝塚|かいづか|shell mound|貝塚から土器が出た。|Pottery was found in the shell mound.
+坪|坪数|つぼすう|floor area in tsubo|家の坪数を教えてください。|Please tell me the floor area of the house.
+亭|料亭|りょうてい|traditional restaurant|社長は客を料亭に招いた。|The president invited the client to a traditional restaurant.
+貞|貞節|ていせつ|faithfulness; chastity|彼女は夫への貞節を守った。|She remained faithful to her husband.
+貞|貞淑|ていしゅく|chaste; faithful|彼は貞淑な妻を愛していた。|He loved his faithful wife.
+諦|諦め|あきらめ|giving up; resignation|君は諦めが早すぎる。|You give up too quickly.
+逓|逓信|ていしん|communications (post)|昔の逓信省は郵便を扱った。|The old communications ministry handled the mail.
+逓|逓減|ていげん|gradual decrease|利益は年々逓減している。|Profits are gradually decreasing year by year.
+迭|更迭|こうてつ|dismissal; reshuffle|失言で大臣が更迭された。|The minister was replaced over a slip of the tongue.
+斗|北斗七星|ほくとしちせい|the Big Dipper|北の空に北斗七星が見える。|You can see the Big Dipper in the northern sky.
+痘|種痘|しゅとう|smallpox vaccination|昔は全員が種痘を受けた。|In the past everyone was vaccinated against smallpox.
+謄|謄本|とうほん|certified copy|役所で謄本をもらった。|I got a certified copy at the city office.
+謄|謄写|とうしゃ|copying; mimeograph|先生は試験を謄写した。|The teacher made copies of the exam.
+憧|憧れ|あこがれ|longing; admiration|彼女は私の憧れの人だ。|She is the person I admire.
+峠|峠道|とうげみち|mountain pass road|峠道は雪で閉ざされた。|The mountain pass was closed by snow.
+匿|隠匿|いんとく|concealment|彼は財産を隠匿していた。|He was concealing his assets.
+篤|篤志家|とくしか|charitable person|篤志家が図書館を建てた。|A benefactor built the library.
+栃|栃木|とちぎ|Tochigi (prefecture)|栃木は苺で有名だ。|Tochigi is famous for strawberries.
+栃|栃の木|とちのき|Japanese horse chestnut tree|公園に栃の木が並んでいる。|Horse chestnut trees line the park.
+凸|凸凹|でこぼこ|bumpy; uneven|凸凹の道で車が揺れた。|The car shook on the bumpy road.
+凸|凸版|とっぱん|relief printing|この本は凸版で印刷された。|This book was printed in relief.
+屯|駐屯地|ちゅうとんち|garrison; army post|町の外に駐屯地がある。|There is an army post outside the town.
+屯|駐屯|ちゅうとん|stationing (troops)|軍はその島に駐屯している。|The army is stationed on that island.
+奈|奈良|なら|Nara|奈良には鹿がたくさんいる。|There are many deer in Nara.
+尼|尼|あま|nun|彼女は寺に入って尼になった。|She entered a temple and became a nun.
+弐|弐|に|two (formal)|金額の欄に「弐万円」と書いた。|I wrote "twenty thousand yen" in the amount box.
+弐|弐千円札|にせんえんさつ|2,000 yen bill|弐千円札はめったに見ない。|You rarely see a 2,000 yen bill.
+虹|虹色|にじいろ|rainbow colors|泡が虹色に光る。|The bubble shines in rainbow colors.
+寧|安寧|あんねい|peace; public order|人々は国の安寧を願った。|People prayed for the peace of the country.
+伯|伯爵|はくしゃく|count; earl|伯爵は夜だけ姿を見せる。|The count shows himself only at night.
+舶|船舶|せんぱく|ship; vessel|港に船舶が並んでいる。|Ships are lined up in the harbor.
+箸|割り箸|わりばし|disposable chopsticks|割り箸を二つもらえますか。|Could I have two pairs of disposable chopsticks?
+伐|征伐|せいばつ|conquest; subjugation|桃太郎は鬼を征伐した。|Momotaro defeated the ogres.
+閥|財閥|ざいばつ|zaibatsu; financial clique|戦後、財閥は解体された。|The zaibatsu were broken up after the war.
+斑|斑紋|はんもん|spots; speckled pattern|その蛇には黒い斑紋がある。|The snake has black speckles.
+氾|氾濫|はんらん|flooding; overflow|大雨で川が氾濫した。|The river flooded because of the heavy rain.
+汎|汎用|はんよう|general purpose|これは汎用のコンピューターだ。|This is a general-purpose computer.
+藩|藩主|はんしゅ|feudal lord|藩主は城で暮らしていた。|The feudal lord lived in the castle.
+頒|頒価|はんか|distribution price|この冊子の頒価は五百円です。|This booklet is distributed for 500 yen.
+蛮|南蛮|なんばん|southern barbarians (early Europeans)|南蛮の船が長崎に来た。|European ships came to Nagasaki.
+妃|妃|きさき|queen; consort|王は妃と庭を歩いた。|The king walked in the garden with his queen.
+罷|罷業|ひぎょう|strike; walkout|工場で罷業が起きた。|A strike broke out at the factory.
+眉|眉間|みけん|between the eyebrows|彼は眉間にしわを寄せた。|He wrinkled his brow.
+媛|愛媛|えひめ|Ehime (prefecture)|愛媛のみかんは甘い。|Mandarins from Ehime are sweet.
+媛|才媛|さいえん|talented woman|彼女は町で評判の才媛だ。|She is known in town as a talented woman.
+俵|俵|たわら|straw bag|米を俵に詰める。|We pack rice into straw bags.
+俵|土俵|どひょう|sumo ring|力士が土俵に上がった。|The wrestler stepped into the sumo ring.
+賓|来賓|らいひん|guest; visitor|来賓が席に着いた。|The guests of honor took their seats.
+扶|扶助|ふじょ|aid; support|家族は互いに扶助する。|Family members support one another.
+赴|赴任|ふにん|moving to a new post|父は大阪に赴任した。|My father was posted to Osaka.
+阜|岐阜県|ぎふけん|Gifu Prefecture|岐阜県は山が多い。|Gifu Prefecture has many mountains.
+附|附属|ふぞく|attached; affiliated|彼は大学の附属病院で働く。|He works at the university hospital.
+雰|雰囲気|ふんいき|atmosphere; mood|この店は雰囲気がいい。|This place has a nice atmosphere.
+丙|丙|へい|third; C grade|甲、乙、丙の順に並べる。|Arrange them in the order A, B, C.
+丙|丙午|ひのえうま|year of the Fire Horse|祖母は丙午の生まれだ。|My grandmother was born in the year of the Fire Horse.
+塀|土塀|どべい|earthen wall|古い寺は土塀に囲まれている。|The old temple is surrounded by an earthen wall.
+蔽|隠蔽|いんぺい|cover-up; concealment|会社は事故を隠蔽した。|The company covered up the accident.
+蔽|遮蔽|しゃへい|shielding; screening|厚い壁が光を遮蔽する。|The thick wall blocks the light.
+陛|陛下|へいか|Your Majesty; His or Her Majesty|陛下は国民に手を振られた。|His Majesty waved to the people.
+蔑|蔑む|さげすむ|to look down on; to despise|人を蔑むのはよくない。|It is not good to look down on people.
+慕|思慕|しぼ|yearning; deep affection|彼は亡き母を思慕している。|He yearns for his late mother.
+倣|倣う|ならう|to follow (an example)|弟は兄に倣って走り始めた。|Following his brother's example, he took up running.
+俸|年俸|ねんぽう|annual salary|その選手の年俸は一億円だ。|The player's annual salary is a hundred million yen.
+胞|同胞|どうほう|compatriots; brethren|海外で同胞に助けられた。|I was helped abroad by fellow countrymen.
+剖|解剖学|かいぼうがく|anatomy|医学生は解剖学を学ぶ。|Medical students learn anatomy.
+某|某所|ぼうしょ|a certain place|会議は都内の某所で開かれた。|The meeting was held at a certain place in Tokyo.
+紡|紡績|ぼうせき|spinning (textiles)|母は紡績工場で働いていた。|My mother worked in a spinning mill.
+朴|純朴|じゅんぼく|simple and honest|村の人々は純朴だ。|The people of the village are simple and honest.
+堀|堀|ほり|moat; canal|城の堀に白鳥がいる。|There are swans in the castle moat.
+堀|内堀|うちぼり|inner moat|内堀に沿って走る。|I run along the inner moat.
+奔|奔走|ほんそう|running around; making every effort|彼は資金集めに奔走した。|He ran around raising funds.
+繭|繭|まゆ|cocoon|繭から絹の糸を取る。|Silk thread is taken from cocoons.
+岬|岬|みさき|cape; headland|岬に白い灯台が立つ。|A white lighthouse stands on the cape.
+矛|矛先|ほこさき|spearhead; target of attack|批判の矛先は政府に向いた。|The criticism was aimed at the government.
+麺|麺類|めんるい|noodles|昼はいつも麺類を食べる。|I always eat noodles for lunch.
+冶|冶金|やきん|metallurgy|彼は大学で冶金を学んだ。|He studied metallurgy at university.
+弥|弥生|やよい|Yayoi (period); March|弥生時代に米作りが広まった。|Rice farming spread in the Yayoi period.
+柳|川柳|せんりゅう|senryu (humorous haiku)|父は川柳を作るのが好きだ。|My father likes writing humorous haiku.
+唯|唯|ただ|only; just|唯一人だけ残った。|Only one person was left.
+幽|幽閉|ゆうへい|confinement; imprisonment|王子は塔に幽閉された。|The prince was imprisoned in a tower.
+猶|執行猶予|しっこうゆうよ|suspended sentence|彼は執行猶予になった。|He was given a suspended sentence.
+窯|窯|かま|kiln|窯で茶わんを焼く。|Tea bowls are fired in a kiln.
+窯|窯業|ようぎょう|ceramics industry|この町は窯業が盛んだ。|The ceramics industry thrives in this town.
+沃|肥沃|ひよく|fertile|川の近くの土地は肥沃だ。|The land near the river is fertile.
+酪|酪農|らくのう|dairy farming|北海道は酪農が盛んだ。|Dairy farming thrives in Hokkaido.
+酪|酪農家|らくのうか|dairy farmer|酪農家の朝はとても早い。|A dairy farmer's morning starts very early.
+濫|濫用|らんよう|abuse; misuse|彼は権力を濫用した。|He abused his power.
+藍|藍|あい|indigo|布を藍で染める。|We dye the cloth with indigo.
+藍|藍色|あいいろ|deep blue; indigo|夜の海は藍色だった。|The sea at night was a deep blue.
+吏|官吏|かんり|government official|官吏は国に仕える。|Government officials serve the state.
+吏|能吏|のうり|capable official|彼は能吏として知られていた。|He was known as a capable official.
+梨|洋梨|ようなし|pear (Western)|洋梨はやわらかくて甘い。|Western pears are soft and sweet.
+璃|瑠璃|るり|lapis lazuli|瑠璃は深い青色の石だ。|Lapis lazuli is a deep blue stone.
+璃|浄瑠璃|じょうるり|joruri (puppet theater narration)|祖父と浄瑠璃を見に行った。|I went to see a puppet play with my grandfather.
+痢|赤痢|せきり|dysentery|汚れた水で赤痢が広がった。|Dysentery spread through dirty water.
+硫|硫酸|りゅうさん|sulfuric acid|硫酸は金属を溶かす。|Sulfuric acid dissolves metal.
+硫|硫黄|いおう|sulfur|温泉は硫黄のにおいがする。|The hot spring smells of sulfur.
+隆|隆起|りゅうき|uplift; bulge|地震で海底が隆起した。|The seabed rose in the earthquake.
+隆|隆盛|りゅうせい|prosperity|その帝国は隆盛を極めた。|The empire reached the height of its prosperity.
+陵|陵|みささぎ|imperial tomb|森の中に天皇の陵がある。|There is an emperor's tomb in the forest.
+厘|一厘|いちりん|0.1 percent; one rin|打率が一厘上がった。|His batting average rose by one point.
+瑠|瑠璃色|るりいろ|lapis blue|瑠璃色の鳥が枝にとまった。|A bright blue bird landed on the branch.
+瑠|浄瑠璃|じょうるり|joruri (puppet theater narration)|浄瑠璃の人形は生きているようだ。|The puppets in joruri seem alive.
+賂|賄賂|わいろ|bribe|役人は賄賂を断った。|The official refused the bribe.
+麓|山麓|さんろく|foot of a mountain|富士山の山麓に湖がある。|There are lakes at the foot of Mount Fuji.
+丼|牛丼|ぎゅうどん|beef bowl|昼に牛丼を食べた。|I had a beef bowl for lunch.
+傲|傲る|おごる|to be arrogant|勝っても傲るな。|Don't become arrogant even when you win.
+刹|刹那|せつな|instant; moment|その刹那、明かりが消えた。|At that instant the lights went out.
+嘲|嘲る|あざける|to ridicule; to jeer|人の失敗を嘲るな。|Don't ridicule other people's failures.
+毀|毀損|きそん|damage; defamation|彼は名誉を毀損された。|His reputation was damaged.
+毀|毀誉|きよ|praise and blame|彼は世の毀誉を気にしない。|He doesn't care about the world's praise or blame.
+恣|恣意的|しいてき|arbitrary|その決定は恣意的だった。|The decision was arbitrary.
+恣|恣意|しい|arbitrariness; whim|恣意で規則を変えるな。|Don't change the rules on a whim.
+惧|危惧|きぐ|fear; misgivings|専門家は水不足を危惧している。|Experts fear a water shortage.
+慄|慄然|りつぜん|with horror; shuddering|その知らせに慄然とした。|I shuddered at the news.
+憬|憧憬|しょうけい|longing; aspiration|彼は西洋への憧憬を抱いた。|He felt a longing for the West.
+憬|憧憬|しょうけい|longing; aspiration|都会は若者の憧憬の的だった。|The city was what young people longed for.
+拉|拉致|らち|abduction|兵士が村人を拉致した。|Soldiers abducted the villagers.
+摯|真摯|しんし|sincere; earnest|彼は批判を真摯に受け止めた。|He took the criticism sincerely.
+摯|真摯|しんし|sincere; earnest|真摯な態度が信頼を生む。|A sincere attitude creates trust.
+曖|曖昧|あいまい|vague; ambiguous|曖昧な返事をしないで。|Don't give me a vague answer.
+楷|楷書|かいしょ|block style (calligraphy)|名前を楷書で書いてください。|Please write your name in block style.
+楷|楷書体|かいしょたい|block-style lettering|表札は楷書体で彫られている。|The nameplate is carved in block-style lettering.
+璧|双璧|そうへき|the two greatest|二人は現代文学の双璧だ。|The two are the greatest in modern literature.
+瘍|潰瘍|かいよう|ulcer|ストレスで胃に潰瘍ができた。|Stress gave me a stomach ulcer.
+籠|籠もる|こもる|to shut oneself in|雨の日は家に籠もる。|I stay shut in at home on rainy days.
+緻|精緻|せいち|fine; intricate|この時計の作りは精緻だ。|This watch is intricately made.
+羞|羞恥|しゅうち|shame; shyness|彼は羞恥で顔が赤くなった。|His face turned red with shame.
+訃|訃報|ふほう|news of a death|昨日、友人の訃報が届いた。|Yesterday I received news of a friend's death.
+諧|諧謔|かいぎゃく|humor; jest|彼の文章は諧謔に富む。|His writing is full of humor.
+踪|失踪|しっそう|disappearance|男は三年前に失踪した。|The man disappeared three years ago.
+辣|辛辣|しんらつ|biting; harsh|彼女の批評は辛辣だ。|Her criticism is harsh.
+辣|辣腕|らつわん|shrewd; very capable|彼は辣腕の弁護士だ。|He is a shrewd lawyer.
+錮|禁錮|きんこ|imprisonment|男は禁錮二年の判決を受けた。|The man was sentenced to two years in prison.
+錮|禁錮刑|きんこけい|prison sentence|彼は禁錮刑を言い渡された。|He was given a prison sentence.
+填|装填|そうてん|loading (a gun, film)|カメラにフィルムを装填する。|I load film into the camera.
+頬|頬張る|ほおばる|to stuff one's cheeks|子供がおにぎりを頬張っている。|A child is stuffing a rice ball into his mouth.
+一|一つ|ひとつ|one (thing)|りんごを一つください。|One apple, please.
+一|一月|いちがつ|January|一月はとても寒い。|January is very cold.
+円|円い|まるい|round|円いテーブルに座る。|We sit at a round table.
+下|下げる|さげる|to lower|音を少し下げてください。|Please turn the sound down a little.
+下|下りる|おりる|to go down; to get off|階段を下りる。|I go down the stairs.
+下|下|した|under; below|ねこがいすの下にいる。|The cat is under the chair.
+火|火|ひ|fire; flame|火は熱い。|Fire is hot.
+火|火曜日|かようび|Tuesday|火曜日にテストがある。|There is a test on Tuesday.
+花|花|はな|flower|庭に赤い花が咲いた。|A red flower bloomed in the garden.
+金|お金|おかね|money|お金が足りない。|I don't have enough money.
+九|九月|くがつ|September|学校は九月に始まる。|School starts in September.
+九|九つ|ここのつ|nine (things)|いすが九つある。|There are nine chairs.
+空|空|そら|sky|空が青い。|The sky is blue.
+空|空く|あく|to become empty; to be free|この席は空いていますか。|Is this seat free?
+月|月|つき|moon|月がきれいですね。|The moon is beautiful, isn't it?
+見|見る|みる|to see; to look|毎日テレビを見る。|I watch TV every day.
+見|見学|けんがく|field trip; tour|工場を見学した。|We toured a factory.
+五|五月|ごがつ|May|五月に山へ行く。|We go to the mountains in May.
+口|口|くち|mouth|口を大きく開けてください。|Please open your mouth wide.
+左|左右|さゆう|left and right|左右をよく見る。|Look carefully left and right.
+三|三月|さんがつ|March|三月は春です。|March is spring.
+山|山|やま|mountain|あの山は高い。|That mountain is tall.
+山|火山|かざん|volcano|この島には火山がある。|There is a volcano on this island.
+四|四月|しがつ|April|四月に桜がさく。|Cherry blossoms bloom in April.
+四|四人|よにん|four people|家族は四人です。|There are four people in my family.
+子|子供|こども|child|子供が外で遊んでいる。|Children are playing outside.
+耳|耳|みみ|ear|うさぎの耳は長い。|Rabbits have long ears.
+七|七つ|ななつ|seven (things)|あめを七つ食べた。|I ate seven pieces of candy.
+七|七月|しちがつ|July|七月に海へ行く。|We go to the sea in July.
+手|手|て|hand|ご飯の前に手を洗う。|I wash my hands before meals.
+十|十|とお|ten (things)|子供が十まで数えた。|The child counted up to ten.
+出|出る|でる|to leave; to go out|朝八時に家を出る。|I leave home at eight in the morning.
+女|女|おんな|woman|あの女の人は先生です。|That woman is a teacher.
+女|女の子|おんなのこ|girl|女の子が歌を歌っている。|A girl is singing a song.
+小|小さい|ちいさい|small|このくつは小さい。|These shoes are small.
+上|上|うえ|top; above|本は机の上にある。|The book is on the desk.
+上|上がる|あがる|to go up|気温が上がった。|The temperature went up.
+上|上手|じょうず|good at; skillful|姉は絵が上手だ。|My older sister is good at drawing.
+上|上る|のぼる|to climb; to go up|坂道を上る。|I go up the slope.
+人|人|ひと|person|あの人はだれですか。|Who is that person?
+人|三人|さんにん|three people|子供が三人いる。|There are three children.
+水|水|みず|water|冷たい水を飲む。|I drink cold water.
+生|先生|せんせい|teacher|先生に質問した。|I asked the teacher a question.
+生|生|なま|raw|魚を生で食べる。|We eat the fish raw.
+千|千円|せんえん|one thousand yen|昼ご飯は千円だった。|Lunch was one thousand yen.
+早|早い|はやい|early|今日は早く起きた。|I got up early today.
+草|草|くさ|grass|牛が草を食べている。|The cow is eating grass.
+足|足|あし|foot; leg|足が痛い。|My foot hurts.
+天|天気|てんき|weather|今日はいい天気です。|The weather is nice today.
+二|二つ|ふたつ|two (things)|卵を二つ使う。|I use two eggs.
+二|二月|にがつ|February|二月に雪が降る。|It snows in February.
+日|日|ひ|day; sun|夏は日が長い。|In summer the days are long.
+日|日曜日|にちようび|Sunday|日曜日は休みです。|I have Sundays off.
+日|毎日|まいにち|every day|毎日漢字を練習する。|I practice kanji every day.
+年|今年|ことし|this year|今年は雨が多い。|There is a lot of rain this year.
+白|白い|しろい|white|白い犬が走っている。|A white dog is running.
+白|白鳥|はくちょう|swan|池に白鳥がいる。|There is a swan on the pond.
+八|八つ|やっつ|eight (things)|箱にみかんが八つある。|There are eight mandarins in the box.
+八|八月|はちがつ|August|八月は一番暑い。|August is the hottest.
+八|八百屋|やおや|greengrocer|八百屋で野菜を買う。|I buy vegetables at the greengrocer.
+名|名前|なまえ|name|お名前は何ですか。|What is your name?
+木|木|き|tree|大きな木の下で休む。|I rest under a big tree.
+木|木曜日|もくようび|Thursday|木曜日に友達と会う。|I am meeting a friend on Thursday.
+目|目|め|eye|目を閉じてください。|Please close your eyes.
+本|本|ほん|book|図書館で本を借りた。|I borrowed a book at the library.
+夕|夕方|ゆうがた|evening|夕方、雨がやんだ。|The rain stopped in the evening.
+夕|夕日|ゆうひ|evening sun|海に夕日が沈む。|The evening sun sinks into the sea.
+立|立つ|たつ|to stand|窓のそばに立つ。|I stand by the window.
+力|力|ちから|strength; power|兄は力が強い。|My older brother is strong.
+六|六つ|むっつ|six (things)|妹は六つになった。|My little sister turned six.
+六|六月|ろくがつ|June|六月は雨が多い。|It rains a lot in June.
+三|三つ|みっつ|three (things)|ケーキを三つ買った。|I bought three cakes.
+四|四つ|よっつ|four (things)|机が四つあります。|There are four desks.
+五|五つ|いつつ|five (things)|この箱には卵が五つ入っている。|There are five eggs in this box.
+詣|初詣|はつもうで|first shrine visit of the New Year|元日に家族で初詣に行った。|My family made our first shrine visit on New Year's Day.
+娠|妊娠|にんしん|pregnancy|姉は妊娠五か月です。|My older sister is five months pregnant.
+逝|急逝|きゅうせい|sudden death|有名な作家が急逝した。|A famous writer died suddenly.
+遷|変遷|へんせん|change; transition|町の変遷を写真で見る。|We see how the town has changed through photos.
+膳|食膳|しょくぜん|dining table; tray of food|旬の魚が食膳に並ぶ。|Fish in season are laid out on the dinner table.
+諭|諭す|さとす|to admonish; to reason with|父は息子を優しく諭した。|The father gently reasoned with his son.
+諭|教諭|きょうゆ|teacher (licensed)|兄は高校の教諭だ。|My older brother is a high school teacher.

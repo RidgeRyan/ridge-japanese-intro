@@ -1,0 +1,84 @@
+import type { KanjiInfo, Stroke } from './types';
+
+/** every jōyō kanji, by school grade and then by how common it is */
+export let allKanji: KanjiInfo[] = [];
+const positions = new Map<string, number>();
+const strokesByKanji = new Map<string, Stroke[]>();
+
+export function kanjiInfo(kanji: string): KanjiInfo {
+  return allKanji[positions.get(kanji)!];
+}
+
+export function isKnownCharacter(character: string): boolean {
+  return positions.has(character);
+}
+
+/** Position in the data files; the audio packs are cut along the same order. */
+export function kanjiPosition(kanji: string): number {
+  return positions.get(kanji) ?? -1;
+}
+
+/** Reference strokes in KanjiVG's 0..109 box. */
+export function referenceStrokes(kanji: string): Stroke[] {
+  return strokesByKanji.get(kanji) ?? [];
+}
+
+export function kanjiWithStrokes(): Iterable<[string, Stroke[]]> {
+  return strokesByKanji;
+}
+
+/** The build puts the data files inside the page, so it also works when opened straight from a folder. */
+function embeddedJson<Content>(id: string): Content | null {
+  const element = globalThis.document?.getElementById(id);
+  return element?.textContent ? (JSON.parse(element.textContent) as Content) : null;
+}
+
+/** Download a file, reporting how many bytes have arrived. */
+async function fetchJson<Content>(path: string, onBytes: (bytes: number) => void): Promise<Content> {
+  const response = await fetch(path, { cache: 'no-cache' });
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+  if (!response.body) return (await response.json()) as Content;
+  const reader = response.body.getReader();
+  const chunks: BlobPart[] = [];
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    onBytes(value.byteLength);
+  }
+  return JSON.parse(await new Blob(chunks).text()) as Content;
+}
+
+/** uncompressed size of both data files, for the loading bar */
+const TOTAL_BYTES = 2_923_000;
+
+export async function loadKanji(onProgress: (fraction: number) => void): Promise<void> {
+  let received = 0;
+  const count = (bytes: number) => {
+    received += bytes;
+    onProgress(Math.min(1, received / TOTAL_BYTES));
+  };
+  const [infos, strokeRows] = await Promise.all([
+    embeddedJson<KanjiInfo[]>('kanjiData') ?? fetchJson<KanjiInfo[]>('data/kanji.json', count),
+    embeddedJson<[string, number[][]][]>('strokeData') ?? fetchJson<[string, number[][]][]>('data/strokes.json', count),
+  ]);
+  allKanji = infos;
+  infos.forEach((info, position) => positions.set(info.kanji, position));
+  for (const [kanji, strokes] of strokeRows) {
+    strokesByKanji.set(
+      kanji,
+      strokes.map((coordinates) => {
+        const points: Stroke = [];
+        for (let index = 0; index < coordinates.length; index += 2) {
+          points.push([coordinates[index], coordinates[index + 1]]);
+        }
+        return points;
+      }),
+    );
+  }
+}
+
+export function gradeName(grade: number): string {
+  if (grade <= 6) return `Grade ${grade}`;
+  return grade === 10 ? 'High school' : `Junior high ${grade - 6}`;
+}

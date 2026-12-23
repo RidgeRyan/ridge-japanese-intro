@@ -1,7 +1,7 @@
 /*
  * Ridge's Kana Check
  * A single-page app for practising kana: listening and drawing quizzes plus drawing practice.
- * Build with `npm run build`, which bundles this into ./index.html.
+ * Build with `npm run build`, which bundles this into kana/index.html.
  */
 import { query } from './dom';
 import { initBrush } from './pad';
@@ -11,6 +11,7 @@ import { initPractice, practiseKana } from './ui/practice';
 import { initQuiz } from './ui/quiz';
 import { initResults } from './ui/results';
 import { initSetup } from './ui/setup';
+import { initUpdates } from './ui/updates';
 
 initSpeech();
 initBrush();
@@ -18,6 +19,7 @@ initSetup();
 initQuiz();
 initResults();
 initPractice();
+initUpdates();
 
 // header and tabs
 query('#home').addEventListener('click', () => show('setup'));
@@ -37,3 +39,7 @@ new ResizeObserver(() => {
 }).observe(header);
 
 show('setup');
+// the button on Ridge's Kanji Check links to #home
+addEventListener('hashchange', () => {
+  if (location.hash === '#home') show('setup');
+});

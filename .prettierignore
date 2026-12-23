@@ -1,5 +1,6 @@
-/index.html
-src/index.html
+/kana/index.html
+/kanji/index.html
+*/src/index.html
 node_modules/
-src/kvg.json
+kana/src/kvg.json
 audio.js

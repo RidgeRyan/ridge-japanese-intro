@@ -13,6 +13,7 @@ export const KEYS = {
   brush: 'kanaCheck.brush',
   grid: 'kanaCheck.grid',
   hideChart: 'kanaCheck.hideChart',
+  romaji: 'kanaCheck.romaji',
 } as const;
 
 /** localStorage with JSON and silent failure (private mode, full storage). */

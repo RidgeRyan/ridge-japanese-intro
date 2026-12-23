@@ -144,6 +144,14 @@ const PAGES: ChartPage[] = (() => {
   ];
 })();
 
+/** The romaji of a page's first and last kana, such as "a–na". */
+function pageRomaji(page: ChartPage): string {
+  return page.title
+    .split('–')
+    .map((hiragana) => page.cells.find((kana) => kana?.hiragana === hiragana)?.romaji)
+    .join('–');
+}
+
 function chartScroller(): HTMLElement {
   return query('#pScroll');
 }
@@ -160,14 +168,14 @@ function renderChart(): void {
   scroller.innerHTML = PAGES.map((page) => {
     const cells = page.cells.map((kana) =>
       kana
-        ? `<button type="button" data-kana-index="${ALL_KANA.indexOf(kana)}" aria-pressed="false" aria-label="${kana.romaji}" class="gd"><span class="g${kana.set === 'combo' ? ' combo' : ''}">${inScript(kana, practice.script)}</span></button>`
+        ? `<button type="button" data-kana-index="${ALL_KANA.indexOf(kana)}" aria-pressed="false" aria-label="${kana.romaji}" class="gd"><span class="g${kana.set === 'combo' ? ' combo' : ''}">${inScript(kana, practice.script)}</span><span class="tileRomaji" aria-hidden="true">${kana.romaji}</span></button>`
         : '<button type="button" tabindex="-1" aria-hidden="true"></button>',
     );
     return `<section class="pg" aria-label="${page.title}"><div class="grid jp" style="--columns:${page.columns};--rows:${page.rows}">${cells.join('')}</div></section>`;
   }).join('');
   query('#pgTabs').innerHTML = PAGES.map(
     (page, index) =>
-      `<button type="button" data-page="${index}" aria-label="Page ${index + 1}">${practice.script === 'katakana' ? toKatakana(page.title) : page.title}</button>`,
+      `<button type="button" data-page="${index}" aria-label="Page ${index + 1}">${practice.script === 'katakana' ? toKatakana(page.title) : page.title}<span class="tabRomaji" aria-hidden="true">${pageRomaji(page)}</span></button>`,
   ).join('');
   scroller.style.scrollBehavior = 'auto';
   scroller.scrollLeft = scrollLeft;
@@ -300,6 +308,17 @@ export function practiseKana(kana: string): void {
 }
 
 function initToggles(): void {
+  // romaji under each kana and page name, for finding a kana by its sound
+  const romajiButton = query('#pRomaji');
+  const setRomajiShown = (shown: boolean) => {
+    document.body.classList.toggle('showRomaji', shown);
+    store.set(KEYS.romaji, shown);
+    romajiButton.setAttribute('aria-pressed', String(shown));
+    romajiButton.dataset.tip = shown ? 'Hide romaji on the chart' : 'Show romaji on the chart';
+  };
+  setRomajiShown(store.get(KEYS.romaji, false));
+  romajiButton.addEventListener('click', () => setRomajiShown(!document.body.classList.contains('showRomaji')));
+
   // hide the chart so you draw from memory; hovering it peeks (see styles.css)
   const setChartHidden = (hidden: boolean) => {
     document.body.classList.toggle('hidech', hidden);

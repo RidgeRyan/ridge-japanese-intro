@@ -1,5 +1,8 @@
 node_modules/
+# recorded voices: their terms do not allow passing the clips on
 audio.js
+kanji/audio/
+kanji/clips/
 *.wav
 *.mp3
 __pycache__/

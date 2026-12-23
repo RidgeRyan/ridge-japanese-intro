@@ -1,6 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!--
+Ridge's Kana Check
+
+MIT License
+
+Copyright (c) 2026 RidgeRyan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The KanjiVG stroke data, the VOICEVOX audio and the fonts are not covered by this license; see Credits on the Updates page.
+-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ridge's Kana Check</title>
@@ -12,13 +39,14 @@
 </style>
 </head>
 <body>
-<header><div class="in">
+<header><div class="inner">
   <h1 id="home" data-tip="Back to the quiz menu"><span class="seal">か</span>Ridge's Kana Check</h1>
   <nav role="tablist">
     <button role="tab" id="tabQuiz" aria-selected="true">Quiz</button>
     <button role="tab" id="tabPrac" aria-selected="false">Practice drawing</button>
     <button role="tab" id="tabLog" aria-selected="false">Updates</button>
   </nav>
+  <a class="sister" href="../kanji/index.html#home" aria-label="Switch to Ridge's Kanji Check" data-tip="Switch to Kanji"><span class="jp" lang="ja" aria-hidden="true">字</span><span class="name">Kanji</span></a>
 </div></header>
 
 <main>
@@ -105,54 +133,81 @@
 
 <!-- updates -->
 <section id="vLog" class="hide log">
-  <div>
-    <h2>Known issues</h2>
-    <ul>
-      <li>The kana list isn't exhaustive. It covers the 208 most common kana and is meant to help beginners practise and intermediate learners refresh their memory. More katakana, such as the extended forms used for foreign words (ファ, ティ, ヴ and so on), are planned for a future update.</li>
-      <li>The drawing check was tuned on generated handwriting, not real handwriting, so it can sometimes reject a correct but unusual drawing. Tap <b>Right</b> on the results page to overrule it.</li>
-      <li>Strokes drawn in the wrong order or direction usually fail the check, even when the finished shape looks right.</li>
-      <li>へ/ヘ, べ/ベ and ぺ/ペ look the same when drawn, so either script is accepted for them.</li>
-      <li>For combos such as きゃ, the small ゃゅょ must be drawn as its own strokes after the big kana.</li>
-      <li>Touch screens have no hover, so you can't peek at a hidden chart there. Turn the hide button off instead.</li>
-      <li>Your history and settings are saved only in this browser. They don't sync between devices, and clearing site data erases them.</li>
-      <li>There's one VOICEVOX voice. Other choices in the voice list are your device's own voices, and their quality varies.</li>
-    </ul>
+  <div class="about">
+    <section>
+      <h2>Known issues</h2>
+      <ul>
+        <li>The kana list isn't exhaustive. It covers the 208 most common kana and is meant to help beginners practise and intermediate learners refresh their memory. More katakana, such as the extended forms used for foreign words (ファ, ティ, ヴ and so on), are planned for a future update.</li>
+        <li>The drawing check was tuned on generated handwriting, not real handwriting, so it can sometimes reject a correct but unusual drawing. Tap <b>Right</b> on the results page to overrule it.</li>
+        <li>Strokes drawn in the wrong order or direction usually fail the check, even when the finished shape looks right.</li>
+        <li>へ/ヘ, べ/ベ and ぺ/ペ look the same when drawn, so either script is accepted for them.</li>
+        <li>For combos such as きゃ, the small ゃゅょ must be drawn as its own strokes after the big kana.</li>
+        <li>Touch screens have no hover, so you can't peek at a hidden chart there. Turn the hide button off instead.</li>
+        <li>Your history and settings are saved only in this browser. They don't sync between devices, and clearing site data erases them.</li>
+        <li>There's one VOICEVOX voice. Other choices in the voice list are your device's own voices, and their quality varies.</li>
+      </ul>
+    </section>
+    <section id="credits" tabindex="-1">
+      <h2>Credits</h2>
+      <ul>
+        <li>Stroke data: made from <a href="https://kanjivg.tagaini.net/">KanjiVG</a> by Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. The version used here is shared under the same license.</li>
+        <li class="vvc">Audio: VOICEVOX:春日部つむぎ. The clips follow the <a href="https://tsumugi-official.studio.site/rule">voice's own rules</a> and shouldn't be passed on as sound files.</li>
+        <li>Fonts: Klee One and Zen Kaku Gothic New, SIL Open Font License.</li>
+        <li>Everything else: © 2026 <a href="https://github.com/RidgeRyan/ridge-kana-check">RidgeRyan</a>, <a href="https://opensource.org/license/mit">MIT License</a>. Keep the license text in any copy.</li>
+      </ul>
+    </section>
   </div>
-  <div>
-    <h2>Change log</h2>
-    <h3>December 20, 2026</h3>
-    <ul>
-      <li>Code rewritten in TypeScript and split into readable modules.</li>
-      <li>Credits moved to the bottom of the quiz menu.</li>
-      <li>Credits now show on the quiz menu and during quizzes.</li>
-      <li>Pen pressure: with a stylus that reports pressure, strokes get thicker and thinner like a real brush.</li>
-      <li>The kana guide and stroke-order guide now line up exactly and are sized to the pad's grid box.</li>
-      <li>Added this Updates tab.</li>
-      <li>Brush sizes (thin, medium, thick) for the practice and quiz pads.</li>
-      <li>The check now tells ゛ from ゜ by the final mark, so ぺ is no longer read as べ.</li>
-      <li>Drawings are now checked against all 208 kana in both scripts.</li>
-      <li>Try again button for wrong answers when answers show as you go. Only the first answer counts.</li>
-      <li>Auto-play toggle during quizzes.</li>
-      <li>Option to hide the practice chart and its page names, with hover to peek.</li>
-      <li>The quiz tab opens the main menu when no quiz is in progress.</li>
-      <li>Fixed the page shifting sideways when switching tabs.</li>
-      <li>Results page button renamed to Back to main menu.</li>
-      <li>Matching tooltips everywhere, and clearer clickable recent quizzes.</li>
-      <li>Resume a quiz in progress, and reopen results from recent quizzes.</li>
-      <li>The menu now says how many questions you'll get and from how many kana.</li>
-      <li>Missed kana link straight to drawing practice.</li>
-      <li>Option to show answers after each question (off by default).</li>
-      <li>Options to turn off auto-play in quizzes and turn on auto-play in practice.</li>
-      <li>Volume control, with a lower default.</li>
-      <li>Practice chart: paged sideways scrolling, mouse-wheel paging, faster page flips.</li>
-      <li>Guide menu: no guide, kana guide, stroke order, animated stroke order, plus Replay.</li>
-      <li>Grid on/off for the drawing pads.</li>
-      <li>Natural VOICEVOX audio (春日部つむぎ) for every kana.</li>
-      <li>Automatic drawing check using KanjiVG stroke data.</li>
-      <li>Quiz lengths of 10, 20, 40 or all kana.</li>
-      <li>Guides on the practice chart to compare kana sizes.</li>
-      <li>First version: drawing and listening quizzes with no feedback until the end, plus drawing practice.</li>
-    </ul>
+  <div class="changes">
+    <div role="navigation" class="contents" aria-label="Change log contents">
+      <h2>Change log</h2>
+      <ol></ol>
+    </div>
+    <article class="day">
+      <h3>December 22, 2026</h3>
+      <ul>
+        <li>A button beside the tabs opens Ridge's Kanji Check.</li>
+        <li>The header and columns now sit in the same place as on Ridge's Kanji Check.</li>
+        <li>The change log now has a table of contents, a frame for each day and a Show more button on long days.</li>
+        <li>Romaji button on the practice chart, to show how each kana is read.</li>
+        <li>Credits have their own frame on this page, and the site is free to use under the MIT License.</li>
+        <li>The footer stays in view, and the Kanji button opens that site on its home page.</li>
+      </ul>
+    </article>
+    <article class="day">
+      <h3>December 20, 2026</h3>
+      <ul>
+        <li>Code rewritten in TypeScript and split into readable modules.</li>
+        <li>Credits moved to the bottom of the quiz menu.</li>
+        <li>Credits now show on the quiz menu and during quizzes.</li>
+        <li>Pen pressure: with a stylus that reports pressure, strokes get thicker and thinner like a real brush.</li>
+        <li>The kana guide and stroke-order guide now line up exactly and are sized to the pad's grid box.</li>
+        <li>Added this Updates tab.</li>
+        <li>Brush sizes (thin, medium, thick) for the practice and quiz pads.</li>
+        <li>The check now tells ゛ from ゜ by the final mark, so ぺ is no longer read as べ.</li>
+        <li>Drawings are now checked against all 208 kana in both scripts.</li>
+        <li>Try again button for wrong answers when answers show as you go. Only the first answer counts.</li>
+        <li>Auto-play toggle during quizzes.</li>
+        <li>Option to hide the practice chart and its page names, with hover to peek.</li>
+        <li>The quiz tab opens the main menu when no quiz is in progress.</li>
+        <li>Fixed the page shifting sideways when switching tabs.</li>
+        <li>Results page button renamed to Back to main menu.</li>
+        <li>Matching tooltips everywhere, and clearer clickable recent quizzes.</li>
+        <li>Resume a quiz in progress, and reopen results from recent quizzes.</li>
+        <li>The menu now says how many questions you'll get and from how many kana.</li>
+        <li>Missed kana link straight to drawing practice.</li>
+        <li>Option to show answers after each question (off by default).</li>
+        <li>Options to turn off auto-play in quizzes and turn on auto-play in practice.</li>
+        <li>Volume control, with a lower default.</li>
+        <li>Practice chart: paged sideways scrolling, mouse-wheel paging, faster page flips.</li>
+        <li>Guide menu: no guide, kana guide, stroke order, animated stroke order, plus Replay.</li>
+        <li>Grid on/off for the drawing pads.</li>
+        <li>Natural VOICEVOX audio (春日部つむぎ) for every kana.</li>
+        <li>Automatic drawing check using KanjiVG stroke data.</li>
+        <li>Quiz lengths of 10, 20, 40 or all kana.</li>
+        <li>Guides on the practice chart to compare kana sizes.</li>
+        <li>First version: drawing and listening quizzes with no feedback until the end, plus drawing practice.</li>
+      </ul>
+    </article>
   </div>
 </section>
 
@@ -168,21 +223,20 @@
       <select class="btn" id="pTrace" aria-label="Guide"><option value="0">No guide</option><option value="1">Kana guide</option><option value="2">Stroke order</option><option value="3">Animated</option></select><button class="btn" id="pReplay" type="button" disabled>Replay</button><button class="btn" id="pGrid" type="button" aria-pressed="true">Grid: on</button>
     </div>
     <p class="keys" id="pRes" aria-live="polite"></p>
-    <p class="note" style="text-align:center;margin-top:8px">Stroke data from <a href="https://kanjivg.tagaini.net/">KanjiVG</a> by Ulrich Apel, CC BY-SA 3.0. <span class="vvc">Audio: VOICEVOX:春日部つむぎ.</span></p>
   </div>
   <div>
     <div class="pbar">
       <div class="pch"><div class="chips">
         <input type="radio" name="practiceScript" id="psH" value="hiragana" checked><label for="psH">Hiragana</label>
         <input type="radio" name="practiceScript" id="psK" value="katakana"><label for="psK">Katakana</label>
-      </div><button type="button" class="arr" id="pHide" aria-pressed="false" aria-label="Hide the kana chart" data-tip="Hide the chart (hover to peek)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+      </div><button type="button" class="arr" id="pHide" aria-pressed="false" aria-label="Hide the kana chart" data-tip="Hide the chart (hover to peek)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button><button type="button" id="pRomaji" aria-pressed="false" data-tip="Show romaji on the chart">Romaji</button></div>
       <div class="pnav"><button type="button" class="arr" id="pgPrev" aria-label="Previous page">‹</button><div id="pgTabs"></div><button type="button" class="arr" id="pgNext" aria-label="Next page">›</button></div>
     </div>
     <div class="gscroll" id="pScroll"></div><div id="pPeek" aria-hidden="true">Chart hidden. Hover here to peek.</div>
   </div>
 </section>
-<p class="note" id="credit" style="margin-top:40px">Stroke data for the automatic check comes from <a href="https://kanjivg.tagaini.net/">KanjiVG</a> by Ulrich Apel, CC BY-SA 3.0. <span class="vvc">Audio: VOICEVOX:春日部つむぎ.</span></p>
 </main>
+<footer><p>Free <span class="long">for anyone </span>to use<span class="long">, change and share for any purpose</span>, <span class="long">under the </span><a href="https://opensource.org/license/mit">MIT License</a>, © 2026 <a href="https://github.com/RidgeRyan/ridge-kana-check">RidgeRyan</a>. <span class="long">The data, audio and fonts have their own terms: see </span><a href="#credits" data-credits>Credits</a>.</p></footer>
 
 <script src="audio.js"></script>
 <script>

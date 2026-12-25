@@ -73,6 +73,8 @@ npm run format     # format the code with Prettier
 
 Commit the rebuilt `kana/index.html` and `kanji/index.html` with your changes.
 
+If a change uses something made by someone else, credit it in the same commit: in [NOTICE](NOTICE), in the credits below, and in the Credits section of each site that uses it.
+
 ### Layout
 
 | Path | What it is |
@@ -88,6 +90,7 @@ Commit the rebuilt `kana/index.html` and `kanji/index.html` with your changes.
 | `kanji/data/` | Readings, tricks, words and sentences (`kanji.json`) and stroke data (`strokes.json`), built by `kanji/tools/make_data.py`. |
 | `kanji/data/dictionary.json` | Definitions of the words in the sentences, built by `kanji/tools/make_dictionary.py`. Run it after `make_data.py`. |
 | `kanji/tools/tricks/` | The memory tricks, one `kanji\|meaning\|trick` per line. |
+| `kanji/tools/meanings.json` | The meaning each word has in its sentence, chosen from its dictionary entry. `make_dictionary.py` reads it. |
 | `kanji/tools/words.json` | The chosen words and sentences, with their Tatoeba sentence numbers. |
 
 The header, footer and change log styles are the same in both `styles.css` files, so nothing moves when you switch sites. Change them together.
@@ -104,7 +107,9 @@ The header, footer and change log styles are the same in both `styles.css` files
 My own work here is free for anyone to use, change and share for any purpose under the MIT License, see [LICENSE](LICENSE). The rest keeps its own terms, with details in [NOTICE](NOTICE):
 
 - Stroke data: [KanjiVG](https://kanjivg.tagaini.net/) by Ulrich Apel, CC BY-SA 3.0.
-- Kanji and words: [Kanjium](https://github.com/mifunetoshiro/kanjium), CC BY-SA 4.0, using the KANJIDIC and JMdict files of the [Electronic Dictionary Research and Development Group](https://www.edrdg.org/).
+- Kanji and words: [Kanjium](https://github.com/mifunetoshiro/kanjium) by Uros O., CC BY-SA 4.0, using the KANJIDIC and JMdict files of the [Electronic Dictionary Research and Development Group](https://www.edrdg.org/).
+- Definitions: [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) and [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html), the property of the same group, used in conformance with its [licence](https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0. Sentences are split into words with [Sudachi](https://github.com/WorksApplications/sudachi.rs).
 - Sentences: [Tatoeba](https://tatoeba.org/), CC BY 2.0 FR, plus some written for this project.
-- Fonts: Klee One and Zen Kaku Gothic New, loaded from Google Fonts, SIL Open Font License.
+- Fonts: [Klee One](https://github.com/fontworks-fonts/Klee) by Fontworks and [Zen Kaku Gothic New](https://github.com/googlefonts/zen-kakugothic) by Yoshimichi Ohira, loaded from Google Fonts, SIL Open Font License.
+- Speaker icon: based on Google's [Material Icons](https://github.com/google/material-design-icons), Apache License 2.0.
 - Optional audio: VOICEVOX:春日部つむぎ, generated locally.

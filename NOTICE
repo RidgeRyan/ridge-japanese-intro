@@ -19,27 +19,35 @@ into kanji/index.html) hold readings, meanings, grades and words from Kanjium
 Attribution-Share Alike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
 Kanjium uses the KANJIDIC and JMdict files, which are the property of the
 Electronic Dictionary Research and Development Group (https://www.edrdg.org/)
-and are used in conformance with the Group's licence.
+and are used in conformance with the Group's licence. The additions and
+modifications to those files were provided by Uros O. through his free database.
+Kanjium credits its JLPT data to Jonathan Waller (https://www.tanos.co.uk/).
 Changes: a selection of words for each kanji, with shortened meanings. This
 derived data is shared under the same license.
 
 Definitions
 -----------
 kanji/data/dictionary.json (also bundled into kanji/index.html) holds entries
-from JMdict and JMnedict, taken from the jamdict-data 1.5 package. Both files
-are the property of the Electronic Dictionary Research and Development Group
-(https://www.edrdg.org/) and are used in conformance with the Group's licence
+from JMdict and JMnedict, taken from the jamdict-data 1.5 package by Le Tuan Anh
+(https://github.com/neocl/jamdict_data). Both files are the property of the
+Electronic Dictionary Research and Development Group (https://www.edrdg.org/)
+and are used in conformance with the Group's licence
 (https://www.edrdg.org/edrdg/licence.html), Creative Commons
-Attribution-Share Alike 4.0.
+Attribution-Share Alike 4.0. kanji/tools/meanings.json holds the meaning of each
+word in its sentence, based on the same entries and under the same terms.
 Changes: only the words in the example sentences, with fewer senses and
 meanings, shortened labels, and a few entries added by hand (EXTRA_ENTRIES in
-kanji/tools/make_dictionary.py). This derived data is shared under the same
-license.
+kanji/tools/make_dictionary.py), and the meaning in each sentence was chosen for
+this project. This derived data is shared under the same license.
+The sentences were split into words with SudachiPy and SudachiDict by Works
+Applications (https://github.com/WorksApplications/sudachi.rs), Apache License
+2.0. Neither is included in this repo.
 
 Sentences
 ---------
-Most example sentences and translations in those two files come from Tatoeba
-(https://tatoeba.org/), licensed under Creative Commons Attribution 2.0 France
+Most example sentences and translations in kanji/data/kanji.json and
+kanji/tools/words.json come from Tatoeba (https://tatoeba.org/), licensed under
+Creative Commons Attribution 2.0 France
 (https://creativecommons.org/licenses/by/2.0/fr/). The "source" number in
 words.json is the Tatoeba sentence number, so each author can be found at
 https://tatoeba.org/sentences/show/NUMBER.
@@ -48,8 +56,18 @@ added.
 
 Fonts
 -----
-Klee One and Zen Kaku Gothic New are loaded from Google Fonts and are licensed
-under the SIL Open Font License 1.1. No font files are included in this repo.
+Klee One, copyright 2020 The Klee Project Authors
+(https://github.com/fontworks-fonts/Klee), and Zen Kaku Gothic New, copyright
+2022 The Zen Project Authors (https://github.com/googlefonts/zen-kakugothic),
+are loaded from Google Fonts and are licensed under the SIL Open Font License
+1.1. No font files are included in this repo.
+
+Speaker icon
+------------
+The speaker icon on both sites is based on "volume up" from Material Icons by
+Google (https://github.com/google/material-design-icons), licensed under the
+Apache License 2.0. A copy is in licenses/Apache-2.0.txt.
+Changes: the sound waves were redrawn, and some icons have only one.
 
 VOICEVOX audio (optional, not included)
 ---------------------------------------

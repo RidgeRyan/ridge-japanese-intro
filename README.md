@@ -3,7 +3,7 @@
 Two small sites I built to practice my Japanese, Ridge's Kana Check and Ridge's Kanji Check:
 
 - **Kana Check** quizzes you on what kana sound like, has you draw them from memory, and only tells you how you did once the quiz is over.
-- **Kanji Check** teaches three jōyō kanji a day and quizzes you on the last nine, until you know all 2,136 well.
+- **Kanji Check** teaches a few jōyō kanji a day and quizzes you on them and on earlier ones, until you know all 2,136 well.
 
 They run entirely in your browser: no server, no account and no tracking. Anyone is welcome to use them to practise, or fork them and make their own version.
 
@@ -20,15 +20,15 @@ Your settings, scores and progress are saved in your browser's local storage and
 - **Quizzes:** draw a kana from its sound, pick the kana you heard, or type the romaji for a kana. Mix them, choose hiragana, katakana or both, and pick basic kana, dakuten (が, ぱ) and combos (きゃ).
 - **No spoilers:** answers stay hidden until the end, unless you turn on "Show answers as I go".
 - **Automatic drawing check:** your strokes are compared with KanjiVG stroke data for shape, direction and order. You can overrule it on the results page.
-- **Drawing practice:** a kana chart with kana and stroke-order guides (still or animated), a grid, brush sizes, pen-pressure support, and an option to hide the chart so you draw from memory.
+- **Drawing practice:** a kana chart with kana and stroke-order guides (still or animated), a grid, brush sizes, pen-pressure support, and an option to hide the guide and chart so you draw from memory.
 - **Missed kana:** the kana you get wrong come up more often, and you can jump straight to practising them.
 - **Romaji on the chart:** a button shows how each kana is read, for finding your way around as a beginner.
 
 ## Kanji Check
 
-- **Three new kanji a day:** each with stroke order, readings, a trick to remember it, and example words and sentences for its different readings. Missed days don't pile up.
+- **New kanji every day:** three, or as many as you choose, each with stroke order, readings, a trick to remember it, and example words and sentences for its different readings. Missed days don't pile up.
 - **Definitions:** tap any word in a sentence for its dictionary entry, with links to the pages of its kanji. A word with several meanings starts with the one it has in that sentence.
-- **A daily quiz on the last nine:** draw each kanji, then pick its meaning or type a reading. A kanji is known well after three quiz days in a row without a miss, and ones you haven't mastered keep coming back.
+- **A daily quiz:** on the day's new kanji and as many earlier ones as you choose. Draw each kanji, then pick its meaning or type a reading. A kanji is known well after three quiz days in a row without a miss, and ones you haven't mastered keep coming back.
 - **Quizzes for each grade:** practise 10, 20, 40 or all of a school grade's kanji.
 - **Every jōyō kanji:** browse by grade, or search by kanji, meaning or reading.
 

@@ -534,6 +534,28 @@ main > section,
 .card.done small {
   color: var(--accent);
 }
+/* more than three new kanji a day */
+#lessonCards:has(> :nth-child(4)) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+#lessonCards:has(> :nth-child(4)) .card {
+  padding: 4px 4px 6px;
+}
+#lessonCards:has(> :nth-child(4)) .jp {
+  font-size: 38px;
+}
+#lessonCards:has(> :nth-child(4)) b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#lessonCards:has(> :nth-child(4)) small {
+  font-size: 11px;
+  white-space: nowrap;
+}
 .card:hover,
 .tiles button:hover {
   border-color: var(--accent);
@@ -545,6 +567,9 @@ main > section,
 }
 #recentKanji {
   margin-top: 12px;
+}
+#recentKanji .note {
+  align-self: center;
 }
 #recentKanji:empty {
   display: none;
@@ -1277,10 +1302,10 @@ b.wrong {
   gap: 18px;
   align-items: start;
 }
-/* the longest group, in the right column */
+/* the longest group, in the left column */
 @media (min-width: 761px) {
-  .settingsGroup:nth-child(2) {
-    grid-area: 1 / 2 / span 2;
+  .settingsGroup:first-child {
+    grid-area: 1 / 1 / span 2;
   }
 }
 .row {
@@ -1775,5 +1800,11 @@ footer {
   .isPaged main *,
   #pageDots i {
     transition: none !important;
+  }
+}
+@media (max-width: 760px) {
+  /* keeps the row of numbers on one line */
+  :is([name='newPerDay'], [name='learnedPerQuiz']) + label {
+    padding-inline: 12px;
   }
 }

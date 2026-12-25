@@ -1,18 +1,15 @@
 /**
  * Decides what to learn today and what to quiz. Pure functions over the saved entries, no page code.
  *
- * - Three new kanji a day. Missed days don't pile up.
- * - Every quiz covers the nine kanji learned most recently.
- * - A kanji counts as known well after three quiz days in a row without a miss. Kanji that leave the
- *   last nine before that keep coming back, a few per quiz, until they get there.
+ * - A few new kanji a day, as many as the settings say. Missed days don't pile up.
+ * - The daily quiz covers today's new kanji and a set number of ones learned earlier. Half of those are the most
+ *   recent, and the other half are ones that aren't known well yet, the longest unquizzed first.
+ * - A kanji counts as known well after three quiz days in a row without a miss.
  */
 import type { KanjiInfo } from './types';
 import type { LearningOrder } from './store';
 
-export const KANJI_PER_DAY = 3;
-export const RECENT_COUNT = 9;
 export const STREAK_TO_KNOW = 3;
-export const MAX_RETURNING = 6;
 
 /** Everything saved about one kanji. */
 export interface Entry {
@@ -64,19 +61,21 @@ function learnedNewestFirst(entries: Entries): string[] {
     .map(([kanji]) => kanji);
 }
 
-export function lastNine(entries: Entries): string[] {
-  return learnedNewestFirst(entries).slice(0, RECENT_COUNT);
-}
-
-/** Older kanji that aren't known well yet, the longest unquizzed first. */
-export function returning(entries: Entries): string[] {
-  return learnedNewestFirst(entries)
-    .slice(RECENT_COUNT)
+/** Up to `count` kanji learned before today, for the daily quiz, newest first. */
+export function learnedEarlier(entries: Entries, day: number, count: number): string[] {
+  const earlier = learnedNewestFirst(entries).filter((kanji) => entries.get(kanji)!.learnedDay !== day);
+  const recentCount = Math.ceil(count / 2);
+  const older = earlier.slice(recentCount);
+  const needWork = older
     .filter((kanji) => statusOf(entries.get(kanji)) === 'learning')
     .sort((first, second) => {
       const [firstEntry, secondEntry] = [entries.get(first)!, entries.get(second)!];
       return firstEntry.lastQuizDay - secondEntry.lastQuizDay || firstEntry.learnedAt - secondEntry.learnedAt;
     });
+  // when few need work, the next most recent ones make up the number
+  const byPriority = new Set([...earlier.slice(0, recentCount), ...needWork, ...older]);
+  const picked = new Set([...byPriority].slice(0, count));
+  return earlier.filter((kanji) => picked.has(kanji));
 }
 
 export function learnedOn(entries: Entries, day: number): string[] {
@@ -86,14 +85,20 @@ export function learnedOn(entries: Entries, day: number): string[] {
 }
 
 /** Today's kanji: the ones already learned today, then the next new ones. */
-export function todaysKanji(entries: Entries, kanjiList: KanjiInfo[], order: LearningOrder, day: number): string[] {
+export function todaysKanji(
+  entries: Entries,
+  kanjiList: KanjiInfo[],
+  order: LearningOrder,
+  day: number,
+  perDay: number,
+): string[] {
   const done = learnedOn(entries, day);
-  if (done.length >= KANJI_PER_DAY) return done;
+  if (done.length >= perDay) return done;
   let candidates = kanjiList.filter((info) => statusOf(entries.get(info.kanji)) === 'new');
   if (order === 'frequency') {
     candidates = candidates.sort((first, second) => first.frequency - second.frequency);
   }
-  return done.concat(candidates.slice(0, KANJI_PER_DAY - done.length).map((info) => info.kanji));
+  return done.concat(candidates.slice(0, perDay - done.length).map((info) => info.kanji));
 }
 
 /** Update an entry with a quiz result. Only the first quiz of the day counts; `amend` changes that result. */

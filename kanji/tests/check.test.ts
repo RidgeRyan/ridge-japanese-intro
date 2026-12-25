@@ -3,7 +3,15 @@ import { readFileSync } from 'node:fs';
 import { allKanji, loadKanji, referenceStrokes } from '../src/data';
 import { checkDrawing } from '../src/grader';
 import { readingMatches } from '../src/reading';
-import { emptyEntry, lastNine, recordResult, returning, statusOf, todaysKanji, type Entries } from '../src/schedule';
+import {
+  emptyEntry,
+  learnedEarlier,
+  learnedOn,
+  recordResult,
+  statusOf,
+  todaysKanji,
+  type Entries,
+} from '../src/schedule';
 import type { Stroke } from '../src/types';
 
 const dataFolder = process.env.DATA_FOLDER ?? 'kanji';
@@ -133,18 +141,20 @@ for (const info of allKanji) {
   for (const word of info.words) expect(readingMatches(word.reading, [word.reading]), `${word.reading} matches itself`);
 }
 
-// 12 days of three a day, always quizzed on the last nine, with one kanji missed every time
+// 12 days of three a day, always quizzed on those and six earlier ones, with one kanji missed every time
 const entries: Entries = new Map();
 let clock = 1;
 const missedKanji = allKanji[0].kanji;
+let missedLast = 100;
 for (let day = 100; day < 112; day++) {
-  const today = todaysKanji(entries, allKanji, 'grade', day);
+  const today = todaysKanji(entries, allKanji, 'grade', day, 3);
   expect(today.length === 3, 'three kanji a day');
   for (const kanji of today) entries.set(kanji, { ...emptyEntry(), learnedAt: ++clock, learnedDay: day });
-  expect(todaysKanji(entries, allKanji, 'grade', day).join() === today.join(), 'today stays the same once learned');
-  const quizzed = [...lastNine(entries), ...returning(entries).slice(0, 6)];
-  expect(lastNine(entries).length === Math.min(9, (day - 99) * 3), 'last nine');
-  if (day > 102) expect(quizzed.includes(missedKanji), 'a missed kanji keeps coming back');
+  expect(todaysKanji(entries, allKanji, 'grade', day, 3).join() === today.join(), 'today stays the same once learned');
+  const quizzed = [...learnedOn(entries, day), ...learnedEarlier(entries, day, 6)];
+  expect(new Set(quizzed).size === Math.min(9, (day - 99) * 3), 'three new and six earlier kanji');
+  if (quizzed.includes(missedKanji)) missedLast = day;
+  expect(day - missedLast < 3, 'a missed kanji keeps coming back');
   for (const kanji of quizzed) {
     entries.set(kanji, recordResult(entries.get(kanji)!, kanji !== missedKanji, day, false, ++clock));
     // a second quiz on the same day changes nothing
@@ -156,6 +166,14 @@ for (let day = 100; day < 112; day++) {
 }
 expect(statusOf(entries.get(missedKanji)) === 'learning', 'missed kanji is not known');
 expect(statusOf(entries.get(allKanji[1].kanji)) === 'known', 'three right days makes it known');
+for (const count of [0, 1, 3, 12, 20, 40]) {
+  const earlier = learnedEarlier(entries, 111, count);
+  expect(earlier.length === Math.min(count, 33) && new Set(earlier).size === earlier.length, `${count} earlier kanji`);
+}
+expect(!learnedEarlier(entries, 111, 40).some((kanji) => entries.get(kanji)!.learnedDay === 111), 'none from today');
+expect(todaysKanji(entries, allKanji, 'grade', 111, 5).length === 5, 'raising the number adds kanji today');
+expect(todaysKanji(entries, allKanji, 'grade', 111, 1).length === 3, 'lowering it keeps the ones learned today');
+expect(todaysKanji(entries, allKanji, 'grade', 112, 0).length === 0, 'no new kanji when reviewing only');
 const corrected = recordResult(recordResult({ ...emptyEntry(), streak: 2 }, false, 5, false, 1), true, 5, true, 2);
 expect(corrected.streak === 3, 'overruling a miss restores the streak');
 

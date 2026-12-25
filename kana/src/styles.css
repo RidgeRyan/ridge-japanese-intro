@@ -51,11 +51,11 @@
   white-space: nowrap;
   box-shadow: 0 2px 8px rgb(0 0 0/0.08);
 }
-body.hidech #pScroll .g {
+html:not(.isPaged) body.hidech #pScroll .g {
   opacity: 0;
   transition: opacity 0.12s;
 }
-body.hidech #pPeek {
+html:not(.isPaged) body.hidech #pPeek {
   display: block;
 }
 /* the romaji button, and the romaji it shows under each kana and page name */
@@ -143,22 +143,23 @@ body.showRomaji .tabRomaji {
   margin-top: 2px;
   font-size: 12px;
 }
-body.hidech #pScroll:not(:hover, :has(:focus-visible)) .tileRomaji {
+html:not(.isPaged) body.hidech #pScroll:not(:hover, :has(:focus-visible)) .tileRomaji {
   opacity: 0;
 }
-body.hidech
+html:not(.isPaged)
+  body.hidech
   .prac
   > div:last-child:not(:has(.pnav:hover, .pnav :focus-visible, #pScroll:hover, #pScroll :focus-visible))
   #pgTabs
   button {
   color: transparent;
 }
-body.hidech #pScroll:hover .g,
-body.hidech #pScroll:has(:focus-visible) .g {
+html:not(.isPaged) body.hidech #pScroll:hover .g,
+html:not(.isPaged) body.hidech #pScroll:has(:focus-visible) .g {
   opacity: 1;
 }
-body.hidech #pScroll:hover ~ #pPeek,
-body.hidech #pScroll:has(:focus-visible) ~ #pPeek {
+html:not(.isPaged) body.hidech #pScroll:hover ~ #pPeek,
+html:not(.isPaged) body.hidech #pScroll:has(:focus-visible) ~ #pPeek {
   display: none;
 }
 :root {
@@ -1390,7 +1391,7 @@ body.fit .keys {
 /* touching the pad draws, so on phones leave a thumb's width on each side for scrolling the page */
 @media (max-width: 760px) {
   .prac .pad {
-    width: max(180px, min(100% - 80px, 380px, 100dvh - var(--header-height, 111px) - 345px));
+    width: max(180px, min(100% - 80px, 380px, 100dvh - var(--header-height, 111px) - 326px));
     margin-inline: auto;
   }
 }
@@ -1584,56 +1585,8 @@ body.nogrid .pad.gd::after {
 }
 
 /* Pages on phones, and groups of settings: kept identical in both sites */
-.offPage {
-  display: none !important;
-}
-#pageBar {
-  position: fixed;
-  inset: auto 0 var(--footer-height);
-  z-index: 4;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 max(4vw, 16px);
-  border-top: 1px solid var(--line);
-  background: var(--bg);
-}
-#pageBar[hidden] {
+#pageDots {
   display: none;
-}
-#pageBar p {
-  display: flex;
-  gap: 10px;
-  min-width: 0;
-  margin: 0;
-  font-size: 15px;
-  white-space: nowrap;
-}
-#pageBar b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#pageBar span {
-  color: var(--mute);
-  font-variant-numeric: tabular-nums;
-}
-#pageBar button {
-  flex: none;
-  width: 64px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--ink);
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
-}
-#pageBar button:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 .settingsGroup {
   padding: 14px 18px 16px;
@@ -1654,12 +1607,77 @@ body.nogrid .pad.gd::after {
   background: var(--accent);
 }
 @media (max-width: 760px) {
-  /* room for the bars at the bottom, on a page that is still too tall */
-  body.isPaged main {
-    padding-bottom: calc(var(--footer-height) + 52px + var(--bottom-bar, 0px) + 12px) !important;
+  html.isPaged {
+    /* swipes up and down turn the page instead */
+    touch-action: pan-x pinch-zoom;
   }
-  body:has(section:not([hidden], .hide) > [data-bottom-bar], section:not([hidden], .hide) > form > [data-bottom-bar]) {
-    --bottom-bar: 60px;
+  html.isPaged main {
+    padding-bottom: var(--page-end) !important;
+  }
+  /* frames of the pages before and after: only their edges show, and a tap there goes to them */
+  .isPaged main :is(section section, article, li, .panel, .settingsGroup, .isAway) {
+    transition:
+      opacity 0.35s,
+      transform 0.35s;
+  }
+  .isAway {
+    opacity: 0.4;
+  }
+  .isAway * {
+    pointer-events: none;
+  }
+  /* a pad has to keep its size, or lines would land beside the finger */
+  .isAway:not(:has(.pad)) {
+    transform: scale(0.94);
+    transform-origin: top;
+  }
+  .isAway.isAbove {
+    transform-origin: bottom;
+  }
+  /* on a page of its own the chart needs no hiding, but its edge below the pad must not give the kana away */
+  .isPaged #pHide {
+    display: none;
+  }
+  .isPaged .hidech .isAway :is(.pnav, #pScroll) {
+    visibility: hidden;
+  }
+  /* the result of a check goes right below the pad, so that the tools are at the edge of the page */
+  .isPaged .prac > div:first-child {
+    display: flex;
+    flex-direction: column;
+  }
+  .isPaged .prac .tools {
+    order: 1;
+  }
+  .isPaged #pageDots {
+    position: fixed;
+    top: 50%;
+    right: 3px;
+    z-index: 3;
+    display: grid;
+    gap: 6px;
+    pointer-events: none;
+  }
+  #pageDots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+    background: var(--mute);
+    opacity: 0.35;
+    transition: height 0.25s;
+  }
+  #pageDots .isOn {
+    height: 18px;
+    background: var(--accent);
+    opacity: 1;
+  }
+  [data-page-head] {
+    position: sticky;
+    top: var(--header-height, 111px);
+    z-index: 3;
+    margin-top: -12px;
+    padding-block: 12px 8px;
+    background: var(--bg);
   }
   [data-bottom-bar] {
     position: fixed;
@@ -1675,10 +1693,7 @@ body.nogrid .pad.gd::after {
     border-top: 1px solid var(--line);
     background: var(--bg);
   }
-  body.isPaged [data-bottom-bar] {
-    bottom: calc(var(--footer-height) + 52px);
-  }
-  /* every change is on a page of its own day, so nothing is cut short */
+  /* the pages keep a long day in reach, so nothing is cut short */
   .day.isLong:not(.isOpen) ul {
     max-height: none;
     mask-image: none;
@@ -1706,10 +1721,6 @@ body.nogrid .pad.gd::after {
   /* with both buttons there is only room for the note when it says why Start is off */
   .startRow:has(#start:enabled):has(#resume:not([hidden])) .note {
     display: none;
-  }
-  /* only the page with the recent quizzes leaves the form empty */
-  #cfg:not(:has(.settingsGroup:not(.offPage))) {
-    margin-bottom: -18px;
   }
   .prac .tools {
     gap: 6px;
@@ -1741,5 +1752,11 @@ body.nogrid .pad.gd::after {
   h1,
   .sister {
     margin-bottom: 2px;
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .isPaged main *,
+  #pageDots i {
+    transition: none !important;
   }
 }

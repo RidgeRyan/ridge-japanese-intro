@@ -269,6 +269,25 @@ function renderPractice(): void {
   }
 }
 
+/** The guide to go back to when the guide and the chart are shown again. */
+let shownGuide: number = GUIDE.kana;
+
+/**
+ * Pick a guide. The chart gives the answer away as much as a guide does, so having no guide hides both, to draw from
+ * memory. Hovering the chart peeks, and on phones it stays visible on its own page (see styles.css).
+ */
+function setGuide(guideMode: number): void {
+  state.practice.guideMode = guideMode;
+  const hidden = guideMode === GUIDE.none;
+  if (!hidden) shownGuide = guideMode;
+  document.body.classList.toggle('hidech', hidden);
+  store.set(KEYS.hideChart, hidden);
+  const button = query('#pHide');
+  button.setAttribute('aria-pressed', String(hidden));
+  button.dataset.tip = hidden ? 'Show the guide and chart' : 'Hide the guide and chart';
+  button.setAttribute('aria-label', button.dataset.tip);
+}
+
 function pickKana(kanaIndex: number): void {
   state.practice.index = kanaIndex;
   practicePad.clear();
@@ -320,17 +339,11 @@ function initToggles(): void {
   setRomajiShown(store.get(KEYS.romaji, false));
   romajiButton.addEventListener('click', () => setRomajiShown(!document.body.classList.contains('showRomaji')));
 
-  // hide the chart so you draw from memory; hovering it peeks (see styles.css)
-  const setChartHidden = (hidden: boolean) => {
-    document.body.classList.toggle('hidech', hidden);
-    store.set(KEYS.hideChart, hidden);
-    const button = query('#pHide');
-    button.setAttribute('aria-pressed', String(hidden));
-    button.dataset.tip = hidden ? 'Show the chart' : 'Hide the chart (hover to peek)';
-    button.setAttribute('aria-label', hidden ? 'Show the kana chart' : 'Hide the kana chart');
-  };
-  setChartHidden(store.get<boolean>(KEYS.hideChart, false));
-  query('#pHide').addEventListener('click', () => setChartHidden(!document.body.classList.contains('hidech')));
+  if (store.get<boolean>(KEYS.hideChart, false)) setGuide(GUIDE.none);
+  query('#pHide').addEventListener('click', () => {
+    setGuide(state.practice.guideMode === GUIDE.none ? shownGuide : GUIDE.none);
+    renderPractice();
+  });
 
   // grid lines on both drawing pads
   const setGrid = (visible: boolean) => {
@@ -359,9 +372,6 @@ function initChartNavigation(): void {
       title.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     }
   });
-
-  // on phones the chart has its own page, and forgets its position while that is hidden
-  document.addEventListener('pageturn', () => state.view === 'practice' && jumpToKana(state.practice.index));
 
   let scrollTimer = 0;
   query('#pScroll').addEventListener('scroll', () => {
@@ -425,7 +435,7 @@ export function initPractice(): void {
   query('#pClr').addEventListener('click', () => practicePad.clear());
   query('#pReplay').addEventListener('click', () => drawStrokeOrder(inScript(currentKana(), state.practice.script)));
   query('#pTrace').addEventListener('change', (event) => {
-    state.practice.guideMode = Number((event.target as HTMLSelectElement).value);
+    setGuide(Number((event.target as HTMLSelectElement).value));
     renderPractice();
   });
   query('#pRand').addEventListener('click', () => pickKana(Math.floor(Math.random() * ALL_KANA.length)));

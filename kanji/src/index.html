@@ -82,7 +82,7 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
 </section>
 
 <section id="studyView" hidden>
-  <div class="studyTop">
+  <div class="studyTop" data-page-head>
     <button type="button" class="button" id="studyBack">‹ Today</button><span id="studyStep"></span>
     <span class="spacer"></span>
     <button type="button" class="button" id="studyUndoSkip" hidden>Undo</button>
@@ -91,7 +91,7 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
     <button type="button" class="button main" id="lessonDone">Got it, next</button>
   </div>
   <div class="studyBody">
-    <div class="drawing" data-page-title="Draw">
+    <div class="drawing">
       <div class="pad"><svg id="studyGuide" viewBox="0 0 109 109" aria-hidden="true"></svg><canvas id="studyPad" aria-label="Drawing pad"></canvas></div>
       <div class="tools">
         <button type="button" class="button" id="studyUndo">Undo</button><button type="button" class="button" id="studyClear">Clear</button><button type="button" class="button brush" id="studyBrush" data-tip="Brush: medium"><i></i></button><button type="button" class="button" id="studyCheckButton">Check</button>
@@ -102,11 +102,11 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
       <p class="note" id="studyCheck" aria-live="polite"></p>
     </div>
     <div id="studyDetails" tabindex="-1">
-      <div class="identity" data-page-title="Meaning"><span class="jp" lang="ja" id="studyKanji"></span><div><h2 id="studyMeaning"></h2><p id="studyAlso"></p><p class="note" id="studyFacts"></p></div></div>
-      <dl id="studyReadings" data-page-title="Readings"></dl>
-      <div class="trick" data-page-title="Memory trick"><h3>How to remember it</h3><p id="studyTrick"></p></div>
-      <div class="listening" data-page-title="Words"><label class="toggle"><input type="checkbox" id="toggleFurigana">Furigana</label><label class="toggle"><input type="checkbox" id="toggleEnglish">English</label><button type="button" class="button auto" id="studyAuto">Auto-play: off</button><label class="volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" min="0" max="100" step="5" aria-label="Volume"></label><p class="note" id="definitionHint">Tap a word in a sentence for its definition.</p></div>
-      <div id="studyWords" data-page-title="Words"></div>
+      <div class="identity"><span class="jp" lang="ja" id="studyKanji"></span><div><h2 id="studyMeaning"></h2><p id="studyAlso"></p><p class="note" id="studyFacts"></p></div></div>
+      <dl id="studyReadings"></dl>
+      <div class="trick"><h3>How to remember it</h3><p id="studyTrick"></p></div>
+      <div class="listening"><label class="toggle"><input type="checkbox" id="toggleFurigana">Furigana</label><label class="toggle"><input type="checkbox" id="toggleEnglish">English</label><button type="button" class="button auto" id="studyAuto">Auto-play: off</button><label class="volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" min="0" max="100" step="5" aria-label="Volume"></label><p class="note" id="definitionHint">Tap a word in a sentence for its definition.</p></div>
+      <div id="studyWords"></div>
     </div>
   </div>
 </section>
@@ -132,7 +132,7 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
   <div class="quizFoot"><span class="note" id="quizFeedback" aria-live="polite"></span><button type="button" class="button" id="quizRetry" hidden>Try again</button><button type="button" class="button main" id="quizNext">Next</button></div>
 </section>
 
-<section id="resultsView" data-page-title="Results" hidden>
+<section id="resultsView" hidden>
   <div class="resultTop"><p class="tally"><b id="resultScore"></b> <span id="resultTotal"></span></p></div>
   <div class="resultActions" data-bottom-bar><button type="button" class="button" id="resultRetry">Quiz the ones I missed</button><button type="button" class="button main" id="resultMenu">Back to main menu</button></div>
   <p class="note resultsNote">A kanji counts as right when all its questions are. If the check got one wrong, tap Right or Wrong to correct it.</p>
@@ -228,7 +228,7 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
       <h3>December 24, 2026</h3>
       <ul>
         <li>On phones, there is space beside the lesson drawing grid, so you can scroll the page there without drawing.</li>
-        <li>On phones, long screens are split into pages. Turn them with the arrows at the bottom, or swipe.</li>
+        <li>On phones, long screens are split into pages. Swipe up or down to go from one to the next.</li>
         <li>Settings are grouped into frames by subject.</li>
         <li>Tap a word in a sentence to see its definition, with links to its kanji.</li>
         <li>A definition now starts with what the word means in that sentence, when it has several meanings.</li>

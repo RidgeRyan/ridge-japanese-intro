@@ -54,7 +54,7 @@ The KanjiVG stroke data, the VOICEVOX audio and the fonts are not covered by thi
 
 <!-- setup -->
 <section id="vSetup" class="setup">
-  <form id="cfg" data-keep-on-pages>
+  <form id="cfg">
   <div class="settingsGroup">
     <h2>Kana</h2>
     <div class="frow" role="group" aria-labelledby="gScript"><span class="lab" id="gScript">Script</span><div class="chips">
@@ -142,7 +142,7 @@ The KanjiVG stroke data, the VOICEVOX audio and the fonts are not covered by thi
 </section>
 
 <!-- results -->
-<section id="vRes" class="hide" data-page-title="Results">
+<section id="vRes" class="hide">
   <div class="score"><b id="rScore"></b><span id="rOf"></span></div>
   <p class="note" id="rPend"></p>
   <div class="res" id="rList"></div>
@@ -185,8 +185,9 @@ The KanjiVG stroke data, the VOICEVOX audio and the fonts are not covered by thi
       <h3>December 24, 2026</h3>
       <ul>
         <li>On phones, there is space beside the practice drawing grid, so you can scroll the page there without drawing.</li>
-        <li>On phones, long screens are split into pages. Turn them with the arrows at the bottom, or swipe.</li>
+        <li>On phones, long screens are split into pages. Swipe up or down to go from one to the next.</li>
         <li>The quiz settings are grouped into frames by subject.</li>
+        <li>On the practice page, “No guide” and the hide button each hide both the guide and the chart, to draw from memory.</li>
         <li>Added missing credits for the speaker icon and the makers of the fonts.</li>
       </ul>
     </article>
@@ -241,7 +242,7 @@ The KanjiVG stroke data, the VOICEVOX audio and the fonts are not covered by thi
 
 <!-- practice -->
 <section id="vPrac" class="hide prac">
-  <div data-page-title="Draw">
+  <div>
     <div class="ptitle"><span class="big jp hide"></span><span class="rom" id="pRom"></span><label class="volw" data-tip="Volume"><input type="range" class="vol" id="volPrac" min="0" max="100" step="5" aria-label="Volume"></label><button class="btn" id="pAuto" type="button" aria-pressed="true">Auto-play: on</button><button class="say" id="pSay" type="button" aria-label="Play sound"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button></div>
     <div class="pad gd"><svg class="guide" viewBox="1.07 1.07 106.86 106.86" aria-hidden="true"><text id="pGuide"></text></svg><svg class="order hide" id="pOrder" viewBox="1.07 1.07 106.86 106.86" aria-hidden="true"></svg><canvas id="pPad"></canvas></div>
     <div class="tools">
@@ -252,15 +253,15 @@ The KanjiVG stroke data, the VOICEVOX audio and the fonts are not covered by thi
     </div>
     <p class="keys" id="pRes" aria-live="polite"></p>
   </div>
-  <div data-page-title="Kana chart">
+  <div>
     <div class="pbar">
       <div class="pch"><div class="chips">
         <input type="radio" name="practiceScript" id="psH" value="hiragana" checked><label for="psH">Hiragana</label>
         <input type="radio" name="practiceScript" id="psK" value="katakana"><label for="psK">Katakana</label>
-      </div><button type="button" class="arr" id="pHide" aria-pressed="false" aria-label="Hide the kana chart" data-tip="Hide the chart (hover to peek)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button><button type="button" id="pRomaji" aria-pressed="false" data-tip="Show romaji on the chart">Romaji</button></div>
+      </div><button type="button" class="arr" id="pHide" aria-pressed="false" aria-label="Hide the guide and chart" data-tip="Hide the guide and chart"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button><button type="button" id="pRomaji" aria-pressed="false" data-tip="Show romaji on the chart">Romaji</button></div>
       <div class="pnav"><button type="button" class="arr" id="pgPrev" aria-label="Previous page">‹</button><div id="pgTabs"></div><button type="button" class="arr" id="pgNext" aria-label="Next page">›</button></div>
     </div>
-    <div class="gscroll" id="pScroll" data-no-swipe></div><div id="pPeek" aria-hidden="true">Chart hidden. Hover here to peek.</div>
+    <div class="gscroll" id="pScroll"></div><div id="pPeek" aria-hidden="true">Chart hidden. Hover here to peek.</div>
   </div>
 </section>
 </main>

@@ -44,9 +44,9 @@ export type GuideMode = 'none' | 'kanji' | 'order' | 'animated';
 export interface Settings {
   order: LearningOrder;
   /** new kanji in each day's lesson, 0 to only review */
-  newPerDay: number;
+  newKanjiPerDay: number;
   /** kanji learned on earlier days that the daily quiz adds to today's new ones */
-  learnedPerQuiz: number;
+  earlierPerQuiz: number;
   kinds: QuestionKind[];
   showAnswers: boolean;
   quizAutoPlay: boolean;
@@ -61,8 +61,8 @@ export interface Settings {
 
 export const settings: Settings = {
   order: 'grade',
-  newPerDay: 3,
-  learnedPerQuiz: 6,
+  newKanjiPerDay: 5,
+  earlierPerQuiz: 15,
   kinds: ['draw', 'meaning', 'reading'],
   showAnswers: false,
   quizAutoPlay: true,

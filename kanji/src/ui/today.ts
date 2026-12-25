@@ -12,7 +12,7 @@ import { openSavedResults } from './results';
 import { studyKanji, studyLesson } from './study';
 
 /** Tiles shown for the daily quiz, so that a long one still fits the page. */
-const MAX_TILES = 14;
+const MAX_TILES = 20;
 
 /** Three dots that fill up as a kanji is answered right on more days. */
 export function streakDots(kanji: string): string {
@@ -21,7 +21,7 @@ export function streakDots(kanji: string): string {
 }
 
 function renderLesson(): void {
-  const kanjiList = todaysKanji(entries, allKanji, settings.order, dayNumber(), settings.newPerDay);
+  const kanjiList = todaysKanji(entries, allKanji, settings.order, dayNumber(), settings.newKanjiPerDay);
   prepareAudio(kanjiList);
   const learned = kanjiList.filter((kanji) => entryOf(kanji).learnedAt);
   query('#lessonCards').innerHTML = kanjiList
@@ -34,23 +34,24 @@ function renderLesson(): void {
     })
     .join('');
   const button = query<HTMLButtonElement>('#startLesson');
-  const { newPerDay } = settings;
+  const { newKanjiPerDay } = settings;
   const allLearned = learned.length === kanjiList.length;
   button.hidden = allLearned;
   button.textContent = learned.length ? 'Continue lesson' : 'Start lesson';
   query('#lessonNote').textContent = !kanjiList.length
-    ? newPerDay
+    ? newKanjiPerDay
       ? 'You have learned every jōyō kanji.'
       : 'No new kanji, only reviews. You can change this in Settings.'
     : allLearned
-      ? 'Done for today.' + (newPerDay ? ` ${newPerDay} new tomorrow.` : '')
+      ? 'Done for today.' + (newKanjiPerDay ? ` ${newKanjiPerDay} new tomorrow.` : '')
       : `${learned.length} of ${kanjiList.length} learned today`;
 }
 
 function renderQuizPanel(): void {
   const { today, earlier } = kanjiToQuiz();
   const due = [...earlier.reverse(), ...today];
-  const tiles = due.slice(-MAX_TILES);
+  // the last place goes to the number of kanji left out
+  const tiles = due.length > MAX_TILES ? due.slice(1 - MAX_TILES) : due;
   const waiting = [...entries].filter(
     ([kanji, entry]) => statusOf(entry) === 'learning' && !due.includes(kanji),
   ).length;
@@ -105,13 +106,13 @@ function renderProgress(): void {
   query('#totalCount').textContent = `of ${total.toLocaleString()} known well`;
   query('#knownBar').style.width = `${(100 * known) / total}%`;
   query('#learningBar').style.width = `${(100 * learning) / total}%`;
-  const daysLeft = Math.ceil((total - known - learning) / settings.newPerDay);
+  const daysLeft = Math.ceil((total - known - learning) / settings.newKanjiPerDay);
   query('#progressNote').textContent =
     `${learning} still learning. ` +
     (!daysLeft
       ? 'No new kanji left.'
       : Number.isFinite(daysLeft)
-        ? `${daysLeft.toLocaleString()} ${daysLeft === 1 ? 'day' : 'days'} to go at ${settings.newPerDay} a day.`
+        ? `${daysLeft.toLocaleString()} ${daysLeft === 1 ? 'day' : 'days'} to go at ${settings.newKanjiPerDay} a day.`
         : '');
 
   const sessions = getSessions().slice(-5).reverse();

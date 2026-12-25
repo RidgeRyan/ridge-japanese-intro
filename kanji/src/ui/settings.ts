@@ -8,7 +8,7 @@ export function initSettings(): void {
     input.checked = input.value === settings.order;
     input.addEventListener('change', () => changeSettings({ order: input.value as LearningOrder }));
   }
-  for (const name of ['newPerDay', 'learnedPerQuiz'] as const) {
+  for (const name of ['newKanjiPerDay', 'earlierPerQuiz'] as const) {
     for (const input of queryAll<HTMLInputElement>(`input[name=${name}]`)) {
       input.checked = Number(input.value) === settings[name];
       input.addEventListener('change', () => changeSettings({ [name]: Number(input.value) }));

@@ -154,21 +154,21 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
 <section id="settingsView" hidden>
   <div class="settingsGroup">
     <h2>Lessons</h2>
-    <div class="row" role="group" aria-labelledby="newPerDayLabel"><b id="newPerDayLabel">New kanji a day</b><div class="chips">
-      <input type="radio" name="newPerDay" id="newPerDay0" value="0"><label for="newPerDay0">None</label>
-      <input type="radio" name="newPerDay" id="newPerDay1" value="1"><label for="newPerDay1">1</label>
-      <input type="radio" name="newPerDay" id="newPerDay2" value="2"><label for="newPerDay2">2</label>
-      <input type="radio" name="newPerDay" id="newPerDay3" value="3"><label for="newPerDay3">3</label>
-      <input type="radio" name="newPerDay" id="newPerDay5" value="5"><label for="newPerDay5">5</label>
-      <input type="radio" name="newPerDay" id="newPerDay10" value="10"><label for="newPerDay10">10</label>
+    <div class="row" role="group" aria-labelledby="newKanjiPerDayLabel"><b id="newKanjiPerDayLabel">New kanji a day</b><div class="chips">
+      <input type="radio" name="newKanjiPerDay" id="newKanjiPerDay0" value="0"><label for="newKanjiPerDay0">None</label>
+      <input type="radio" name="newKanjiPerDay" id="newKanjiPerDay1" value="1"><label for="newKanjiPerDay1">1</label>
+      <input type="radio" name="newKanjiPerDay" id="newKanjiPerDay2" value="2"><label for="newKanjiPerDay2">2</label>
+      <input type="radio" name="newKanjiPerDay" id="newKanjiPerDay3" value="3"><label for="newKanjiPerDay3">3</label>
+      <input type="radio" name="newKanjiPerDay" id="newKanjiPerDay5" value="5"><label for="newKanjiPerDay5">5</label>
+      <input type="radio" name="newKanjiPerDay" id="newKanjiPerDay10" value="10"><label for="newKanjiPerDay10">10</label>
     </div></div>
-    <div class="row" role="group" aria-labelledby="learnedPerQuizLabel"><b id="learnedPerQuizLabel">Learned kanji added to the daily quiz</b><div class="chips">
-      <input type="radio" name="learnedPerQuiz" id="learnedPerQuiz0" value="0"><label for="learnedPerQuiz0">None</label>
-      <input type="radio" name="learnedPerQuiz" id="learnedPerQuiz3" value="3"><label for="learnedPerQuiz3">3</label>
-      <input type="radio" name="learnedPerQuiz" id="learnedPerQuiz6" value="6"><label for="learnedPerQuiz6">6</label>
-      <input type="radio" name="learnedPerQuiz" id="learnedPerQuiz12" value="12"><label for="learnedPerQuiz12">12</label>
-      <input type="radio" name="learnedPerQuiz" id="learnedPerQuiz20" value="20"><label for="learnedPerQuiz20">20</label>
-      <input type="radio" name="learnedPerQuiz" id="learnedPerQuiz40" value="40"><label for="learnedPerQuiz40">40</label>
+    <div class="row" role="group" aria-labelledby="earlierPerQuizLabel"><b id="earlierPerQuizLabel">Learned kanji added to the daily quiz</b><div class="chips">
+      <input type="radio" name="earlierPerQuiz" id="earlierPerQuiz0" value="0"><label for="earlierPerQuiz0">None</label>
+      <input type="radio" name="earlierPerQuiz" id="earlierPerQuiz5" value="5"><label for="earlierPerQuiz5">5</label>
+      <input type="radio" name="earlierPerQuiz" id="earlierPerQuiz10" value="10"><label for="earlierPerQuiz10">10</label>
+      <input type="radio" name="earlierPerQuiz" id="earlierPerQuiz15" value="15"><label for="earlierPerQuiz15">15</label>
+      <input type="radio" name="earlierPerQuiz" id="earlierPerQuiz20" value="20"><label for="earlierPerQuiz20">20</label>
+      <input type="radio" name="earlierPerQuiz" id="earlierPerQuiz40" value="40"><label for="earlierPerQuiz40">40</label>
     </div></div>
     <div class="row" role="group" aria-labelledby="orderLabel"><b id="orderLabel">Order of new kanji</b><div class="chips">
       <input type="radio" name="order" id="orderGrade" value="grade"><label for="orderGrade">By school grade</label>
@@ -201,8 +201,8 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
     <section>
       <h2>How it works</h2>
       <ul>
-        <li>Learn a few new kanji a day, three unless you change it in Settings. Missed days don’t pile up.</li>
-        <li>The daily quiz covers today’s new kanji and some you learned earlier, six unless you change it in Settings. You draw each one, then either pick its meaning or type a reading, taking turns by day.</li>
+        <li>Learn a few new kanji a day, five unless you change it in Settings. Missed days don’t pile up.</li>
+        <li>The daily quiz covers today’s new kanji and some you learned earlier, 15 unless you change it in Settings. You draw each one, then either pick its meaning or type a reading, taking turns by day.</li>
         <li>A kanji is known well after three quiz days in a row without a miss. The three dots under it show how far along it is.</li>
         <li>Half of the earlier kanji in a quiz are the most recent. The other half are ones you don’t know well yet, so those keep coming back.</li>
         <li>Only the first quiz of the day counts, so you can repeat it as often as you like.</li>
@@ -248,7 +248,7 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
         <li>The All kanji grid scrolls up and down, with the edges of the rows before and after in sight.</li>
         <li>Settings are grouped into frames by subject.</li>
         <li>New settings: how many new kanji to learn a day, and how many learned kanji the daily quiz adds.</li>
-        <li>The daily quiz keeps to that number. Before, up to six older kanji could be added on top of the last nine.</li>
+        <li>By default, you now learn five new kanji a day and the daily quiz adds 15 learned ones.</li>
         <li>Tap a word in a sentence to see its definition, with links to its kanji.</li>
         <li>A definition now starts with what the word means in that sentence, when it has several meanings.</li>
         <li>Fixed the furigana in about 30 sentences.</li>

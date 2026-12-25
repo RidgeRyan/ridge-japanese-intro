@@ -49,8 +49,8 @@ async function fetchJson<Content>(path: string, onBytes: (bytes: number) => void
   return JSON.parse(await new Blob(chunks).text()) as Content;
 }
 
-/** uncompressed size of both data files, for the loading bar */
-const TOTAL_BYTES = 2_923_000;
+/** uncompressed size of kanji.json and strokes.json, for the loading bar */
+const TOTAL_BYTES = 3_321_000;
 
 export async function loadKanji(onProgress: (fraction: number) => void): Promise<void> {
   let received = 0;
@@ -76,6 +76,38 @@ export async function loadKanji(onProgress: (fraction: number) => void): Promise
       }),
     );
   }
+}
+
+export interface DictionaryEntry {
+  /** dictionary form, written the way the sentence writes it */
+  word: string;
+  /** empty when the word is in kana */
+  reading: string;
+  /** the usual kanji for a word the sentence has in kana */
+  withKanji: string;
+  senses: { kind: string; meanings: string[]; note: string }[];
+}
+type RawEntry = [word: string, reading: string, withKanji: string, senses: [string, string[], string][]];
+
+let dictionary: Promise<RawEntry[]> | null = null;
+let rawEntries: RawEntry[] = [];
+
+/** Get the dictionary for the words in the sentences. It is only needed on a kanji's own page. */
+export async function loadDictionary(): Promise<void> {
+  dictionary ??= (async () =>
+    embeddedJson<RawEntry[]>('dictionaryData') ?? (await fetchJson<RawEntry[]>('data/dictionary.json', () => {})))();
+  try {
+    rawEntries = await dictionary;
+  } catch (error) {
+    // so that the next tap tries again
+    dictionary = null;
+    throw error;
+  }
+}
+
+export function dictionaryEntry(index: number): DictionaryEntry {
+  const [word, reading, withKanji, senses] = rawEntries[index];
+  return { word, reading, withKanji, senses: senses.map(([kind, meanings, note]) => ({ kind, meanings, note })) };
 }
 
 export function gradeName(grade: number): string {

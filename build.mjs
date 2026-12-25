@@ -4,7 +4,7 @@ import { build } from 'esbuild';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 /** id of the element that holds the data in the page → data file */
-const DATA_FILES = { kanjiData: 'kanji.json', strokeData: 'strokes.json' };
+const DATA_FILES = { kanjiData: 'kanji.json', strokeData: 'strokes.json', dictionaryData: 'dictionary.json' };
 
 for (const site of ['kana', 'kanji']) {
   const bundle = await build({

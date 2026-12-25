@@ -1,5 +1,5 @@
 /** One kanji in full: a pad with stroke-order guides, readings, a memory trick, words and sentences. */
-import { allKanji, gradeName, kanjiInfo, kanjiPosition } from '../data';
+import { allKanji, gradeName, kanjiInfo, kanjiPosition, loadDictionary } from '../data';
 import { escapeHtml, query, queryAll, SPEAKER_ICON } from '../dom';
 import { checkDrawing } from '../grader';
 import { drawGuide } from '../guide';
@@ -11,6 +11,7 @@ import { prepareAudio, speak } from '../speech';
 import { changeSettings, settings, type GuideMode, type Settings } from '../store';
 import type { DrawingCheck, Word } from '../types';
 import { getView, onShow, show, type View } from '../view';
+import { connectDefinitions } from './definition';
 
 const studyPad = createPad(query<HTMLCanvasElement>('#studyPad'));
 let currentKanji = '';
@@ -19,6 +20,15 @@ let isLesson = false;
 let cameFrom: View = 'today';
 /** the last kanji skipped with "I already know this", so it can be undone */
 let justSkipped: string | null = null;
+
+/** a kanji page that was left through a link in a definition */
+interface Visit {
+  kanji: string;
+  isLesson: boolean;
+  scrollTop: number;
+  detailsScrollTop: number;
+}
+let trail: Visit[] = [];
 
 /* ---------- lesson ---------- */
 
@@ -32,6 +42,7 @@ export function studyLesson(kanji?: string | Event): void {
   const wanted = typeof kanji === 'string' ? kanji : lesson.find((candidate) => !entryOf(candidate).learnedAt);
   if (!wanted) return;
   justSkipped = null;
+  trail = [];
   isLesson = true;
   cameFrom = 'today';
   open(wanted);
@@ -40,8 +51,31 @@ export function studyLesson(kanji?: string | Event): void {
 /** Open any kanji to look at or practise. */
 export function studyKanji(kanji: string, from: View = 'browse'): void {
   isLesson = false;
+  trail = [];
   cameFrom = from;
   open(kanji);
+}
+
+/** Open a kanji from a definition, with the way back to this page. */
+function followKanji(kanji: string): void {
+  const { scrollTop } = document.documentElement;
+  trail.push({ kanji: currentKanji, isLesson, scrollTop, detailsScrollTop: query('#studyDetails').scrollTop });
+  isLesson = false;
+  open(kanji);
+}
+
+function goBack(): void {
+  const visit = trail.pop();
+  if (!visit) {
+    show(cameFrom);
+    return;
+  }
+  isLesson = visit.isLesson;
+  currentKanji = visit.kanji;
+  studyPad.clear();
+  show('study', cameFrom === 'browse' ? 'browse' : 'today');
+  query('#studyDetails').scrollTop = visit.detailsScrollTop;
+  scrollTo({ top: visit.scrollTop, behavior: 'instant' });
 }
 
 function open(kanji: string): void {
@@ -81,7 +115,7 @@ function wordHtml(word: Word, wordIndex: number): string {
   const sentences = (word.sentences ?? []).map(
     (sentence, sentenceIndex) =>
       `<li><button type="button" class="say" data-word="${wordIndex}" data-sentence="${sentenceIndex}" aria-label="Play sentence">${SPEAKER_ICON}</button>` +
-      `<div><p class="jp" lang="ja">${sentenceHtml(sentence.text)}</p><p class="english">${escapeHtml(sentence.english)}</p></div></li>`,
+      `<div><p class="jp" lang="ja">${sentenceHtml(sentence)}</p><p class="english">${escapeHtml(sentence.english)}</p></div></li>`,
   );
   const uses = word.uses ? `<small>${escapeHtml(word.uses)}</small>` : '';
   return (
@@ -134,8 +168,8 @@ function renderGuide(): void {
 function renderNavigation(): void {
   const entry = entryOf(currentKanji);
   const lesson = lessonKanji();
-  query('#studyBack').textContent =
-    cameFrom === 'browse' ? '‹ All kanji' : cameFrom === 'results' ? '‹ Results' : '‹ Today';
+  const pageBefore = cameFrom === 'browse' ? 'All kanji' : cameFrom === 'results' ? 'Results' : 'Today';
+  query('#studyBack').textContent = `‹ ${trail.length ? trail[trail.length - 1].kanji : pageBefore}`;
   query('#studyStep').textContent = isLesson
     ? `Today’s kanji, ${lesson.indexOf(currentKanji) + 1} of ${lesson.length}`
     : '';
@@ -147,7 +181,7 @@ function renderNavigation(): void {
   known.textContent = entry.alreadyKnown ? 'Put back in my lessons' : 'I already know this';
   query('#studyUndoSkip').hidden = !justSkipped;
   if (justSkipped) query('#studyUndoSkip').textContent = `Undo skipping ${justSkipped}`;
-  const browsing = !isLesson && cameFrom === 'browse';
+  const browsing = !isLesson && !trail.length && cameFrom === 'browse';
   query('#studyPrevious').hidden = query('#studyNext').hidden = !browsing;
   const position = kanjiPosition(currentKanji);
   query<HTMLButtonElement>('#studyPrevious').disabled = position <= 0;
@@ -160,6 +194,8 @@ function render(): void {
   if (renderedKanji === currentKanji) return;
   renderedKanji = currentKanji;
   prepareAudio([currentKanji]);
+  // a failed download is tried again when a word is tapped
+  loadDictionary().catch(() => {});
   renderDetails();
   renderGuide();
   showCheck(null);
@@ -188,7 +224,7 @@ function connectToggle(selector: string, setting: 'furigana' | 'english' | 'grid
 
 export function initStudy(): void {
   onShow('study', render);
-  query('#studyBack').addEventListener('click', () => show(cameFrom));
+  query('#studyBack').addEventListener('click', goBack);
   query('#lessonDone').addEventListener('click', finishKanji);
   query('#studyPrevious').addEventListener('click', () => step(-1));
   query('#studyNext').addEventListener('click', () => step(1));
@@ -228,6 +264,7 @@ export function initStudy(): void {
   connectToggle('#toggleFurigana', 'furigana', 'noFurigana');
   connectToggle('#toggleEnglish', 'english', 'noEnglish');
 
+  connectDefinitions(query('#studyDetails'), () => currentKanji, followKanji);
   query('#studyDetails').addEventListener('click', (event) => {
     const button = (event.target as Element).closest<HTMLElement>('.say');
     if (!button) return;

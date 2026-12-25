@@ -1067,11 +1067,27 @@ b.wrong {
   gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
+  /* a side with more grades fades out; browse.ts sets which */
+  --fade-start: 0px;
+  --fade-end: 0px;
+  mask-image: linear-gradient(
+    to right,
+    rgb(0 0 0 / 0.15),
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    rgb(0 0 0 / 0.15)
+  );
+}
+#gradeTabs.moreBefore {
+  --fade-start: 44px;
+}
+#gradeTabs.moreAfter {
+  --fade-end: 44px;
 }
 #gradeTabs button {
   flex: none;
   min-height: 44px;
-  padding: 6px 12px;
+  padding: 6px var(--tab-padding, 12px);
   border: 0;
   border-radius: 10px;
   background: none;
@@ -1629,7 +1645,7 @@ footer {
         <li>Sentences: <a href="https://tatoeba.org/">Tatoeba</a>, CC BY 2.0 FR, plus some written for this site.</li>
         <li class="clipsOnly">Audio: VOICEVOX:春日部つむぎ. The clips follow the <a href="https://tsumugi-official.studio.site/rule">voice’s own rules</a> and shouldn’t be passed on as sound files.</li>
         <li>Fonts: Klee One and Zen Kaku Gothic New, SIL Open Font License.</li>
-        <li>Everything else: © 2026 <a href="https://github.com/RidgeRyan/ridge-kana-check">RidgeRyan</a>, <a href="https://opensource.org/license/mit">MIT License</a>. Keep the license text in any copy.</li>
+        <li>Everything else: © 2026 <a href="https://github.com/RidgeRyan/ridge-japanese-intro">RidgeRyan</a>, <a href="https://opensource.org/license/mit">MIT License</a>. Keep the license text in any copy.</li>
       </ul>
     </section>
   </div>
@@ -1638,6 +1654,12 @@ footer {
       <h2>Change log</h2>
       <ol></ol>
     </div>
+    <article class="day">
+      <h3>December 23, 2026</h3>
+      <ul>
+        <li>On phones, the row of grades on the All kanji page fades out with the next grade partly showing, so it’s clear there are more.</li>
+      </ul>
+    </article>
     <article class="day">
       <h3>December 22, 2026</h3>
       <ul>
@@ -1659,7 +1681,7 @@ footer {
   </div>
 </section>
 </main>
-<footer><p>Free <span class="long">for anyone </span>to use<span class="long">, change and share for any purpose</span>, <span class="long">under the </span><a href="https://opensource.org/license/mit">MIT License</a>, © 2026 <a href="https://github.com/RidgeRyan/ridge-kana-check">RidgeRyan</a>. <span class="long">The data, audio and fonts have their own terms: see </span><a href="#credits" data-credits>Credits</a>.</p></footer>
+<footer><p>Free <span class="long">for anyone </span>to use<span class="long">, change and share for any purpose</span>, <span class="long">under the </span><a href="https://opensource.org/license/mit">MIT License</a>, © 2026 <a href="https://github.com/RidgeRyan/ridge-japanese-intro">RidgeRyan</a>. <span class="long">The data, audio and fonts have their own terms: see </span><a href="#credits" data-credits>Credits</a>.</p></footer>
 <script type="application/json" id="kanjiData">
 [
 {"kanji":"人","meaning":"person","also":["human being"],"grade":1,"frequency":1,"strokeCount":2,"on":["ジン","ニン"],"kun":["ひと"],"trick":"Two legs mid-stride: a person walking.","words":[{"word":"人","reading":"ひと","meaning":"person","uses":"ひと","clip":"w25745555ffa7554b","sentences":[{"text":"あの*{人|ひと}*はだれですか。","english":"Who is that person?","clip":"sca492a6fbf88d2f5"}]},{"word":"三人","reading":"さんにん","meaning":"three people","uses":"ニン","clip":"w21a9cf62b661f32d","sentences":[{"text":"{子供|こども}が*{三人|さんにん}*いる。","english":"There are three children.","clip":"s2a9ea071c00928ba"}]},{"word":"友人","reading":"ゆうじん","meaning":"friend","uses":"ジン","clip":"wf7a01b9d08658691","sentences":[{"text":"*{友人|ゆうじん}*に{助|たす}けてもらいなさい。","english":"Get your friend to help you.","clip":"s8bff3ebaa7ffc638"}]}]},
@@ -6018,6 +6040,9 @@ footer {
   function escapeHtml(text) {
     return text.replace(/[&<>"']/g, (character) => "&#" + character.charCodeAt(0) + ";");
   }
+  function prefersReducedMotion() {
+    return matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
   var SPEAKER_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';
 
   // kanji/src/store.ts
@@ -7560,6 +7585,51 @@ footer {
     page += offset;
     renderChart();
   }
+  function markHiddenGrades() {
+    const row = query("#gradeTabs");
+    const hiddenWidth = row.scrollWidth - row.clientWidth;
+    row.classList.toggle("moreBefore", row.scrollLeft > 2);
+    row.classList.toggle("moreAfter", row.scrollLeft < hiddenWidth - 2);
+  }
+  var VISIBLE_SHARE = 0.7;
+  function spaceGradeTabs() {
+    const row = query("#gradeTabs");
+    if (!row.clientWidth) return;
+    const usualPadding = 12;
+    row.style.setProperty("--tab-padding", `${usualPadding}px`);
+    if (row.scrollWidth > row.clientWidth) {
+      const gap = parseFloat(getComputedStyle(row).columnGap);
+      const labelWidths = queryAll("#gradeTabs button").map((tab) => tab.offsetWidth - 2 * usualPadding);
+      let bestPadding = usualPadding;
+      let smallestMiss = Infinity;
+      for (let padding = 9; padding <= 18; padding += 0.5) {
+        let left = 0;
+        for (const labelWidth of labelWidths) {
+          const miss = Math.abs(left + padding + labelWidth * VISIBLE_SHARE - row.clientWidth);
+          if (miss < smallestMiss) {
+            smallestMiss = miss;
+            bestPadding = padding;
+          }
+          left += labelWidth + 2 * padding + gap;
+        }
+      }
+      row.style.setProperty("--tab-padding", `${bestPadding}px`);
+    }
+    markHiddenGrades();
+  }
+  function showGradeTab(tab) {
+    const row = query("#gradeTabs");
+    const tabLeft = tab.offsetLeft - row.offsetLeft;
+    const centered = tabLeft - (row.clientWidth - tab.offsetWidth) / 2;
+    const padding = parseFloat(getComputedStyle(tab).paddingLeft);
+    const cutPositions = queryAll("#gradeTabs button").map((other) => {
+      const labelWidth = other.offsetWidth - 2 * padding;
+      return other.offsetLeft - row.offsetLeft + padding + labelWidth * VISIBLE_SHARE - row.clientWidth;
+    }).filter((left2) => left2 <= tabLeft && left2 + row.clientWidth >= tabLeft + tab.offsetWidth).sort((first, second) => Math.abs(first - centered) - Math.abs(second - centered));
+    const farthest = row.scrollWidth - row.clientWidth;
+    const left = centered >= farthest ? farthest : cutPositions[0] ?? centered;
+    row.scrollTo({ left, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
   function initBrowse() {
     query("#gradeTabs").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((number) => `<button type="button" data-grade="${number}">${gradeName(number)}</button>`).join("");
     onShow("browse", () => {
@@ -7574,10 +7644,14 @@ footer {
       });
     }
     new ResizeObserver(() => getView() === "browse" && renderChart()).observe(query("#chart"));
+    query("#gradeTabs").addEventListener("scroll", markHiddenGrades, { passive: true });
+    new ResizeObserver(spaceGradeTabs).observe(query("#gradeTabs"));
+    void document.fonts?.ready.then(spaceGradeTabs);
     query("#gradeTabs").addEventListener("click", (event) => {
       const tab = event.target.closest("[data-grade]");
       if (!tab) return;
       grade = Number(tab.dataset.grade);
+      showGradeTab(tab);
       page = 0;
       searchText = query("#chartSearch").value = "";
       renderChart();

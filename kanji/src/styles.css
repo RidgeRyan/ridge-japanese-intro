@@ -1030,11 +1030,27 @@ b.wrong {
   gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
+  /* a side with more grades fades out; browse.ts sets which */
+  --fade-start: 0px;
+  --fade-end: 0px;
+  mask-image: linear-gradient(
+    to right,
+    rgb(0 0 0 / 0.15),
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    rgb(0 0 0 / 0.15)
+  );
+}
+#gradeTabs.moreBefore {
+  --fade-start: 44px;
+}
+#gradeTabs.moreAfter {
+  --fade-end: 44px;
 }
 #gradeTabs button {
   flex: none;
   min-height: 44px;
-  padding: 6px 12px;
+  padding: 6px var(--tab-padding, 12px);
   border: 0;
   border-radius: 10px;
   background: none;

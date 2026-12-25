@@ -1,6 +1,6 @@
 /** Every jōyō kanji in a paged chart, coloured by how well it is known. */
 import { allKanji, gradeName } from '../data';
-import { escapeHtml, query, queryAll } from '../dom';
+import { prefersReducedMotion, escapeHtml, query, queryAll } from '../dom';
 import { entries } from '../progress';
 import { toHiragana } from '../reading';
 import { questionCount, shuffle } from '../quiz';
@@ -95,6 +95,67 @@ function turnPage(offset: number): void {
   renderChart();
 }
 
+/** Fade the sides of the grade row that have more grades to scroll to. */
+function markHiddenGrades(): void {
+  const row = query('#gradeTabs');
+  const hiddenWidth = row.scrollWidth - row.clientWidth;
+  row.classList.toggle('moreBefore', row.scrollLeft > 2);
+  row.classList.toggle('moreAfter', row.scrollLeft < hiddenWidth - 2);
+}
+
+/** how much of a label shows when the edge of the screen cuts through it */
+const VISIBLE_SHARE = 0.7;
+
+/**
+ * Space the grades so that the edge of a narrow screen cuts through a label.
+ * If it fell between two grades, nothing would show that the row scrolls.
+ */
+function spaceGradeTabs(): void {
+  const row = query('#gradeTabs');
+  if (!row.clientWidth) return;
+  const usualPadding = 12;
+  row.style.setProperty('--tab-padding', `${usualPadding}px`);
+  if (row.scrollWidth > row.clientWidth) {
+    const gap = parseFloat(getComputedStyle(row).columnGap);
+    const labelWidths = queryAll('#gradeTabs button').map((tab) => tab.offsetWidth - 2 * usualPadding);
+    let bestPadding = usualPadding;
+    let smallestMiss = Infinity;
+    for (let padding = 9; padding <= 18; padding += 0.5) {
+      let left = 0;
+      for (const labelWidth of labelWidths) {
+        const miss = Math.abs(left + padding + labelWidth * VISIBLE_SHARE - row.clientWidth);
+        if (miss < smallestMiss) {
+          smallestMiss = miss;
+          bestPadding = padding;
+        }
+        left += labelWidth + 2 * padding + gap;
+      }
+    }
+    row.style.setProperty('--tab-padding', `${bestPadding}px`);
+  }
+  markHiddenGrades();
+}
+
+/** Bring a grade near the middle of the row, with a later grade cut by the edge to show there are more. */
+function showGradeTab(tab: HTMLElement): void {
+  const row = query('#gradeTabs');
+  const tabLeft = tab.offsetLeft - row.offsetLeft;
+  const centered = tabLeft - (row.clientWidth - tab.offsetWidth) / 2;
+  const padding = parseFloat(getComputedStyle(tab).paddingLeft);
+  const cutPositions = queryAll('#gradeTabs button')
+    .map((other) => {
+      const labelWidth = other.offsetWidth - 2 * padding;
+      return other.offsetLeft - row.offsetLeft + padding + labelWidth * VISIBLE_SHARE - row.clientWidth;
+    })
+    // the chosen grade has to stay in full view
+    .filter((left) => left <= tabLeft && left + row.clientWidth >= tabLeft + tab.offsetWidth)
+    .sort((first, second) => Math.abs(first - centered) - Math.abs(second - centered));
+  const farthest = row.scrollWidth - row.clientWidth;
+  // near the end of the row there is nothing left to hint at
+  const left = centered >= farthest ? farthest : (cutPositions[0] ?? centered);
+  row.scrollTo({ left, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+}
+
 export function initBrowse(): void {
   query('#gradeTabs').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     .map((number) => `<button type="button" data-grade="${number}">${gradeName(number)}</button>`)
@@ -111,10 +172,15 @@ export function initBrowse(): void {
     });
   }
   new ResizeObserver(() => getView() === 'browse' && renderChart()).observe(query('#chart'));
+  query('#gradeTabs').addEventListener('scroll', markHiddenGrades, { passive: true });
+  new ResizeObserver(spaceGradeTabs).observe(query('#gradeTabs'));
+  // the labels change width once their font has loaded
+  void document.fonts?.ready.then(spaceGradeTabs);
   query('#gradeTabs').addEventListener('click', (event) => {
     const tab = (event.target as Element).closest<HTMLElement>('[data-grade]');
     if (!tab) return;
     grade = Number(tab.dataset.grade);
+    showGradeTab(tab);
     page = 0;
     searchText = query<HTMLInputElement>('#chartSearch').value = '';
     renderChart();

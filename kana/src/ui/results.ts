@@ -2,6 +2,7 @@ import { checkDrawing, isCorrect, strokesOf } from '../check';
 import { SPEAKER_ICON, escapeHtml, query, queryAll } from '../dom';
 import { ALTERNATIVE_ROMAJI } from '../kana';
 import { paint } from '../pad';
+import { clearPages, layoutPages } from '../pages';
 import { loadResults, saveResults, saveSession } from '../store';
 import { onShow, show, state } from '../state';
 import { speak } from '../speech';
@@ -117,16 +118,15 @@ function renderResults(): void {
   query('#rList').innerHTML = results.questions
     .map((question, index) => questionRow(question, index, grades[index]))
     .join('');
-  // draw the thumbnails once they have a size
-  requestAnimationFrame(() => {
-    for (const canvas of queryAll<HTMLCanvasElement>('#rList canvas[data-index]')) {
-      const box = canvas.getBoundingClientRect();
-      const pixelRatio = devicePixelRatio || 1;
-      canvas.width = box.width * pixelRatio;
-      canvas.height = box.height * pixelRatio;
-      paint(canvas, strokesOf(results.questions[Number(canvas.dataset.index)]));
-    }
-  });
+  // the thumbnails need their size, which they only have until the list is split into pages
+  clearPages();
+  for (const canvas of queryAll<HTMLCanvasElement>('#rList canvas[data-index]')) {
+    const box = canvas.getBoundingClientRect();
+    const pixelRatio = devicePixelRatio || 1;
+    canvas.width = box.width * pixelRatio;
+    canvas.height = box.height * pixelRatio;
+    paint(canvas, strokesOf(results.questions[Number(canvas.dataset.index)]));
+  }
   query<HTMLButtonElement>('#again').disabled = !grades.some((grade) => grade === false);
 }
 
@@ -149,6 +149,7 @@ export function initResults(): void {
     const scrollPosition = scrollY;
     record();
     renderResults();
+    layoutPages();
     scrollTo(0, scrollPosition);
   });
 

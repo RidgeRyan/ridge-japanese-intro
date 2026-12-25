@@ -399,7 +399,7 @@ a {
   grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
   gap: 18px;
 }
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .setup {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -597,12 +597,24 @@ h1 {
   background: var(--card);
   color: var(--ink);
 }
+#cfg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-content: start;
+}
 .frow {
   display: grid;
-  grid-template-columns: 8em minmax(0, 1fr);
-  gap: 6px 12px;
+  gap: 4px;
+}
+.frow + .frow {
+  margin-top: 10px;
+}
+.startRow {
+  grid-column: 1 / -1;
+  display: flex;
   align-items: center;
-  margin-bottom: 12px;
+  gap: 8px;
 }
 .lab {
   font-weight: 700;
@@ -611,12 +623,18 @@ h1 {
   min-height: 40px;
   padding: 6px 14px;
 }
+#voiceNote:empty {
+  display: none;
+}
+#cfg .vol {
+  width: 84px;
+}
 #voiceNote {
   flex-basis: 100%;
   margin: 0;
 }
-@media (max-width: 520px) {
-  .frow {
+@media (max-width: 760px) {
+  #cfg {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -1218,9 +1236,6 @@ body main {
 body.menu main {
   padding-bottom: 10px;
 }
-body.menu .frow {
-  margin-bottom: 9px;
-}
 body.fit .warn {
   margin-bottom: 10px;
   flex: none;
@@ -1375,7 +1390,7 @@ body.fit .keys {
 /* touching the pad draws, so on phones leave a thumb's width on each side for scrolling the page */
 @media (max-width: 760px) {
   .prac .pad {
-    width: min(100% - 80px, 380px);
+    width: max(180px, min(100% - 80px, 380px, 100dvh - var(--header-height, 111px) - 345px));
     margin-inline: auto;
   }
 }
@@ -1565,5 +1580,166 @@ body.nogrid .pad.gd::after {
 @media (prefers-reduced-motion: no-preference) {
   .bar i {
     transition: width 0.3s;
+  }
+}
+
+/* Pages on phones, and groups of settings: kept identical in both sites */
+.offPage {
+  display: none !important;
+}
+#pageBar {
+  position: fixed;
+  inset: auto 0 var(--footer-height);
+  z-index: 4;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 max(4vw, 16px);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+#pageBar[hidden] {
+  display: none;
+}
+#pageBar p {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+#pageBar b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#pageBar span {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+#pageBar button {
+  flex: none;
+  width: 64px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+#pageBar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.settingsGroup {
+  padding: 14px 18px 16px;
+  border-radius: 16px;
+  background: var(--card);
+}
+.settingsGroup h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.settingsGroup .chips label,
+.settingsGroup select,
+.settingsGroup button {
+  background: var(--bg);
+}
+.settingsGroup .chips input:checked + label {
+  background: var(--accent);
+}
+@media (max-width: 760px) {
+  /* room for the bars at the bottom, on a page that is still too tall */
+  body.isPaged main {
+    padding-bottom: calc(var(--footer-height) + 52px + var(--bottom-bar, 0px) + 12px) !important;
+  }
+  body:has(section:not([hidden], .hide) > [data-bottom-bar], section:not([hidden], .hide) > form > [data-bottom-bar]) {
+    --bottom-bar: 60px;
+  }
+  [data-bottom-bar] {
+    position: fixed;
+    inset: auto 0 var(--footer-height);
+    z-index: 4;
+    height: 60px;
+    margin: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 0 max(4vw, 16px);
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+  body.isPaged [data-bottom-bar] {
+    bottom: calc(var(--footer-height) + 52px);
+  }
+  /* every change is on a page of its own day, so nothing is cut short */
+  .day.isLong:not(.isOpen) ul {
+    max-height: none;
+    mask-image: none;
+  }
+  .day.isLong .showMore {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .qfoot[data-bottom-bar] .btn {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 760px) {
+  .startRow .btn {
+    flex: none;
+    padding-inline: 16px;
+    white-space: nowrap;
+  }
+  .startRow .note {
+    line-height: 1.3;
+  }
+  /* with both buttons there is only room for the note when it says why Start is off */
+  .startRow:has(#start:enabled):has(#resume:not([hidden])) .note {
+    display: none;
+  }
+  /* only the page with the recent quizzes leaves the form empty */
+  #cfg:not(:has(.settingsGroup:not(.offPage))) {
+    margin-bottom: -18px;
+  }
+  .prac .tools {
+    gap: 6px;
+  }
+  .res {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 380px) {
+  .prac .tools .btn {
+    padding-inline: 9px;
+  }
+  .prac .tools #pTrace {
+    width: 128px;
+    padding-inline: 10px;
+    font-size: 15px;
+  }
+  .qfoot[data-bottom-bar] .btn {
+    padding-inline: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+/* Short phones: a lower header, kept identical in both sites */
+@media (max-width: 760px) and (max-height: 720px) {
+  header {
+    padding-top: 5px;
+  }
+  h1,
+  .sister {
+    margin-bottom: 2px;
   }
 }

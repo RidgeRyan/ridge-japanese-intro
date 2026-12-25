@@ -835,7 +835,7 @@ mark {
 
 /* definitions */
 #definitionHint {
-  margin-top: 4px;
+  width: 100%;
 }
 .word {
   border-radius: 6px;
@@ -1100,6 +1100,19 @@ b.wrong {
 }
 
 /* results */
+#resultsView {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.resultActions {
+  display: flex;
+  gap: 12px;
+}
+.resultsNote,
+#resultList {
+  grid-column: 1 / -1;
+}
 #resultList {
   display: grid;
   gap: 10px;
@@ -1295,12 +1308,27 @@ b.wrong {
 }
 
 /* settings and updates */
+#settingsView {
+  display: grid;
+  grid-template: auto 1fr / repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+/* the longest group, in the right column */
+@media (min-width: 761px) {
+  .settingsGroup:nth-child(2) {
+    grid-area: 1 / 2 / span 2;
+  }
+}
 .row {
   display: grid;
-  grid-template-columns: 9em minmax(0, 1fr);
-  gap: 6px 12px;
-  align-items: center;
-  margin-bottom: 16px;
+  gap: 6px;
+}
+.row + .row {
+  margin-top: 14px;
+}
+.row + .note {
+  margin-top: 14px;
 }
 .chips,
 .voice {
@@ -1501,8 +1529,8 @@ footer {
   }
   #todayView,
   #updatesView,
-  .row {
-    grid-template-columns: minmax(0, 1fr);
+  #settingsView {
+    grid-template: none / minmax(0, 1fr);
   }
   #studyView {
     flex: none;
@@ -1512,7 +1540,7 @@ footer {
   }
   /* touching the pad draws, so leave a thumb's width on each side for scrolling the page */
   .drawing .pad {
-    width: min(100% - 80px, 380px);
+    width: max(180px, min(100% - 80px, 380px, 100dvh - var(--header-height, 111px) - 368px));
     min-width: 0;
     margin: 0 auto;
   }
@@ -1529,7 +1557,7 @@ footer {
   }
   .quizBody {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(230px, 1fr);
+    grid-template-rows: auto minmax(210px, 1fr);
     min-height: min-content;
     gap: 12px;
     margin: 10px 0;
@@ -1580,20 +1608,205 @@ footer {
     padding: 10px;
     gap: 8px;
   }
+  /* the title and the note share a line, and so do the sizes and the button */
   #gradeQuizTitle {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  #gradeQuizNote {
+    flex: none;
+    order: 1;
   }
   #gradeQuiz .chips {
-    width: 100%;
+    flex: 1;
+    order: 3;
+    flex-wrap: nowrap;
+    gap: 6px;
   }
   #gradeQuiz .chips label {
-    padding-inline: 14px;
+    padding-inline: 11px;
+    white-space: nowrap;
+  }
+  #gradeQuizStart {
+    order: 4;
+    padding-inline: 12px;
+  }
+  #gradeQuiz::before {
+    content: '';
+    order: 2;
+    flex-basis: 100%;
+    height: 0;
+    margin-top: -8px;
+  }
+  #pageLabel {
+    min-width: 6em;
+    font-size: 15px;
   }
   .browseFoot .legend {
     width: 100%;
   }
+  /* the drawings on the left, the answer beside them, and the buttons below the answer */
+  .result {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    padding: 10px 12px;
+  }
+  .result .mini {
+    grid-row: 1 / span 2;
+    align-self: start;
+    width: 64px;
+    height: 64px;
+  }
   .result p {
-    flex-basis: 160px;
+    grid-area: 1 / 3 / auto / span 2;
+  }
+  .result .verdict {
+    grid-area: 2 / 3;
+  }
+  .result .say {
+    grid-area: 2 / 4;
+  }
+  .resultActions .button {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+}
+
+/* Pages on phones, and groups of settings: kept identical in both sites */
+.offPage {
+  display: none !important;
+}
+#pageBar {
+  position: fixed;
+  inset: auto 0 var(--footer-height);
+  z-index: 4;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 max(4vw, 16px);
+  border-top: 1px solid var(--line);
+  background: var(--ground);
+}
+#pageBar[hidden] {
+  display: none;
+}
+#pageBar p {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+#pageBar b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#pageBar span {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+#pageBar button {
+  flex: none;
+  width: 64px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+#pageBar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.settingsGroup {
+  padding: 14px 18px 16px;
+  border-radius: 16px;
+  background: var(--card);
+}
+.settingsGroup h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.settingsGroup .chips label,
+.settingsGroup select,
+.settingsGroup button {
+  background: var(--ground);
+}
+.settingsGroup .chips input:checked + label {
+  background: var(--accent);
+}
+@media (max-width: 760px) {
+  /* room for the bars at the bottom, on a page that is still too tall */
+  body.isPaged main {
+    padding-bottom: calc(var(--footer-height) + 52px + var(--bottom-bar, 0px) + 12px) !important;
+  }
+  body:has(section:not([hidden], .hide) > [data-bottom-bar], section:not([hidden], .hide) > form > [data-bottom-bar]) {
+    --bottom-bar: 60px;
+  }
+  [data-bottom-bar] {
+    position: fixed;
+    inset: auto 0 var(--footer-height);
+    z-index: 4;
+    height: 60px;
+    margin: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 0 max(4vw, 16px);
+    border-top: 1px solid var(--line);
+    background: var(--ground);
+  }
+  body.isPaged [data-bottom-bar] {
+    bottom: calc(var(--footer-height) + 52px);
+  }
+  /* every change is on a page of its own day, so nothing is cut short */
+  .day.isLong:not(.isOpen) ul {
+    max-height: none;
+    mask-image: none;
+  }
+  .day.isLong .showMore {
+    display: none;
+  }
+}
+@media (max-width: 760px) and (max-height: 720px) {
+  #chart {
+    min-height: 150px;
+  }
+  .quizBody {
+    grid-template-rows: auto minmax(180px, 1fr);
+    margin: 6px 0;
+    gap: 8px;
+  }
+  .prompt {
+    padding: 6px 10px;
+    gap: 2px 6px;
+  }
+  #quizWord .jp {
+    font-size: 34px;
+  }
+  #quizWord .single {
+    font-size: 60px;
+  }
+}
+/* Short phones: a lower header, kept identical in both sites */
+@media (max-width: 760px) and (max-height: 720px) {
+  header {
+    padding-top: 5px;
+  }
+  h1,
+  .sister {
+    margin-bottom: 2px;
   }
 }
 </style>
@@ -1651,7 +1864,7 @@ footer {
     <button type="button" class="button main" id="lessonDone">Got it, next</button>
   </div>
   <div class="studyBody">
-    <div class="drawing">
+    <div class="drawing" data-page-title="Draw">
       <div class="pad"><svg id="studyGuide" viewBox="0 0 109 109" aria-hidden="true"></svg><canvas id="studyPad" aria-label="Drawing pad"></canvas></div>
       <div class="tools">
         <button type="button" class="button" id="studyUndo">Undo</button><button type="button" class="button" id="studyClear">Clear</button><button type="button" class="button brush" id="studyBrush" data-tip="Brush: medium"><i></i></button><button type="button" class="button" id="studyCheckButton">Check</button>
@@ -1662,12 +1875,11 @@ footer {
       <p class="note" id="studyCheck" aria-live="polite"></p>
     </div>
     <div id="studyDetails" tabindex="-1">
-      <div class="identity"><span class="jp" lang="ja" id="studyKanji"></span><div><h2 id="studyMeaning"></h2><p id="studyAlso"></p><p class="note" id="studyFacts"></p></div></div>
-      <dl id="studyReadings"></dl>
-      <div class="trick"><h3>How to remember it</h3><p id="studyTrick"></p></div>
-      <div class="listening"><label class="toggle"><input type="checkbox" id="toggleFurigana">Furigana</label><label class="toggle"><input type="checkbox" id="toggleEnglish">English</label><button type="button" class="button auto" id="studyAuto">Auto-play: off</button><label class="volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" min="0" max="100" step="5" aria-label="Volume"></label></div>
-      <p class="note" id="definitionHint">Tap a word in a sentence for its definition.</p>
-      <div id="studyWords"></div>
+      <div class="identity" data-page-title="Meaning"><span class="jp" lang="ja" id="studyKanji"></span><div><h2 id="studyMeaning"></h2><p id="studyAlso"></p><p class="note" id="studyFacts"></p></div></div>
+      <dl id="studyReadings" data-page-title="Readings"></dl>
+      <div class="trick" data-page-title="Memory trick"><h3>How to remember it</h3><p id="studyTrick"></p></div>
+      <div class="listening" data-page-title="Words"><label class="toggle"><input type="checkbox" id="toggleFurigana">Furigana</label><label class="toggle"><input type="checkbox" id="toggleEnglish">English</label><button type="button" class="button auto" id="studyAuto">Auto-play: off</button><label class="volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" min="0" max="100" step="5" aria-label="Volume"></label><p class="note" id="definitionHint">Tap a word in a sentence for its definition.</p></div>
+      <div id="studyWords" data-page-title="Words"></div>
     </div>
   </div>
 </section>
@@ -1693,9 +1905,10 @@ footer {
   <div class="quizFoot"><span class="note" id="quizFeedback" aria-live="polite"></span><button type="button" class="button" id="quizRetry" hidden>Try again</button><button type="button" class="button main" id="quizNext">Next</button></div>
 </section>
 
-<section id="resultsView" hidden>
-  <div class="resultTop"><p class="tally"><b id="resultScore"></b> <span id="resultTotal"></span></p><span class="spacer"></span><button type="button" class="button" id="resultRetry">Quiz the ones I missed</button><button type="button" class="button main" id="resultMenu">Back to main menu</button></div>
-  <p class="note">A kanji counts as right when all its questions are. If the check got one wrong, tap Right or Wrong to correct it.</p>
+<section id="resultsView" data-page-title="Results" hidden>
+  <div class="resultTop"><p class="tally"><b id="resultScore"></b> <span id="resultTotal"></span></p></div>
+  <div class="resultActions" data-bottom-bar><button type="button" class="button" id="resultRetry">Quiz the ones I missed</button><button type="button" class="button main" id="resultMenu">Back to main menu</button></div>
+  <p class="note resultsNote">A kanji counts as right when all its questions are. If the check got one wrong, tap Right or Wrong to correct it.</p>
   <div id="resultList"></div>
 </section>
 
@@ -1712,21 +1925,32 @@ footer {
 </section>
 
 <section id="settingsView" hidden>
-  <div class="row" role="group" aria-labelledby="orderLabel"><b id="orderLabel">New kanji</b><div class="chips">
-    <input type="radio" name="order" id="orderGrade" value="grade"><label for="orderGrade">By school grade</label>
-    <input type="radio" name="order" id="orderFrequency" value="frequency"><label for="orderFrequency">Most used first</label>
-  </div></div>
-  <div class="row" role="group" aria-labelledby="kindsLabel"><b id="kindsLabel">Quiz questions</b><div class="chips">
-    <input type="checkbox" name="kinds" id="kindDraw" value="draw"><label for="kindDraw">Draw the kanji</label>
-    <input type="checkbox" name="kinds" id="kindMeaning" value="meaning"><label for="kindMeaning">Pick the meaning</label>
-    <input type="checkbox" name="kinds" id="kindReading" value="reading"><label for="kindReading">Type the reading</label>
-  </div></div>
-  <div class="row" role="group" aria-labelledby="optionLabel"><b id="optionLabel">Options</b><div class="chips">
-    <input type="checkbox" id="showAnswers"><label for="showAnswers">Show answers as I go</label>
-    <input type="checkbox" class="toggleGrid" id="gridSetting"><label for="gridSetting">Grid on pad</label>
-  </div></div>
-  <div class="row"><b><label for="voiceMenu">Voice</label></b><div class="voice"><select class="button" id="voiceMenu"></select><button type="button" class="button" id="voiceTest">Test</button><label class="volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" min="0" max="100" step="5" aria-label="Volume"></label></div></div>
-  <p class="note">Changes apply to the next quiz you start.</p>
+  <div class="settingsGroup">
+    <h2>Lessons</h2>
+    <div class="row" role="group" aria-labelledby="orderLabel"><b id="orderLabel">Order of new kanji</b><div class="chips">
+      <input type="radio" name="order" id="orderGrade" value="grade"><label for="orderGrade">By school grade</label>
+      <input type="radio" name="order" id="orderFrequency" value="frequency"><label for="orderFrequency">Most used first</label>
+    </div></div>
+  </div>
+  <div class="settingsGroup">
+    <h2>Quiz</h2>
+    <div class="row" role="group" aria-labelledby="kindsLabel"><b id="kindsLabel">Questions</b><div class="chips">
+      <input type="checkbox" name="kinds" id="kindDraw" value="draw"><label for="kindDraw">Draw the kanji</label>
+      <input type="checkbox" name="kinds" id="kindMeaning" value="meaning"><label for="kindMeaning">Pick the meaning</label>
+      <input type="checkbox" name="kinds" id="kindReading" value="reading"><label for="kindReading">Type the reading</label>
+    </div></div>
+    <div class="row" role="group" aria-labelledby="answersLabel"><b id="answersLabel">Answers</b><div class="chips">
+      <input type="checkbox" id="showAnswers"><label for="showAnswers">Show answers as I go</label>
+    </div></div>
+    <p class="note">Changes apply to the next quiz you start.</p>
+  </div>
+  <div class="settingsGroup">
+    <h2>Drawing and sound</h2>
+    <div class="row" role="group" aria-labelledby="padLabel"><b id="padLabel">Drawing pad</b><div class="chips">
+      <input type="checkbox" class="toggleGrid" id="gridSetting"><label for="gridSetting">Show the grid</label>
+    </div></div>
+    <div class="row"><b><label for="voiceMenu">Voice</label></b><div class="voice"><select class="button" id="voiceMenu"></select><button type="button" class="button" id="voiceTest">Test</button><label class="volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" min="0" max="100" step="5" aria-label="Volume"></label></div></div>
+  </div>
 </section>
 
 <section id="updatesView" hidden>
@@ -1777,6 +2001,8 @@ footer {
       <h3>December 24, 2026</h3>
       <ul>
         <li>On phones, there is space beside the lesson drawing grid, so you can scroll the page there without drawing.</li>
+        <li>On phones, long screens are split into pages. Turn them with the arrows at the bottom, or swipe.</li>
+        <li>Settings are grouped into frames by subject.</li>
         <li>Tap a word in a sentence to see its definition, with links to its kanji.</li>
         <li>A definition now starts with what the word means in that sentence, when it has several meanings.</li>
         <li>Fixed the furigana in about 30 sentences.</li>
@@ -16373,6 +16599,167 @@ footer {
     }
   }
 
+  // kanji/src/pages.ts
+  var PHONE = matchMedia("(max-width: 760px)");
+  var GAP = 12;
+  var SWIPE_DISTANCE = 60;
+  var SCREEN_EDGE = 24;
+  var partSelectors = /* @__PURE__ */ new Map();
+  var section = null;
+  var pages = [];
+  var currentPage = 0;
+  var bar = document.createElement("div");
+  bar.id = "pageBar";
+  bar.setAttribute("role", "navigation");
+  bar.setAttribute("aria-label", "Pages");
+  bar.hidden = true;
+  bar.innerHTML = '<button type="button" aria-label="Previous page">‹</button><p aria-live="polite"><b></b><span></span></p><button type="button" aria-label="Next page">›</button>';
+  var [previousButton, nextButton] = queryAll("button", bar);
+  function allParts() {
+    if (!section) return [];
+    return queryAll(partSelectors.get(section), section).filter((part) => !part.hidden);
+  }
+  function frameOf(part) {
+    const frame = part.parentElement.closest("section, article");
+    return frame === section ? null : frame;
+  }
+  function showParts(shown) {
+    const parts = allParts();
+    const wrappers = /* @__PURE__ */ new Set();
+    for (const part of parts) {
+      part.classList.toggle("offPage", !shown.includes(part));
+      for (let parent = part.parentElement; parent !== section; parent = parent.parentElement) wrappers.add(parent);
+    }
+    for (const wrapper of wrappers) {
+      const isEmpty = !shown.some((part) => wrapper.contains(part));
+      wrapper.classList.toggle("offPage", isEmpty && !("keepOnPages" in wrapper.dataset));
+    }
+  }
+  function fits(parts) {
+    showParts(parts);
+    const last = parts[parts.length - 1];
+    const bottomBars = [query("footer"), bar, ...queryAll("[data-bottom-bar]", section)];
+    const barsHeight = bottomBars.reduce((sum, element) => sum + element.offsetHeight, 0);
+    const bottom = Math.max(...parts.map((part) => part.getBoundingClientRect().bottom), endOfFrame(last));
+    return bottom + scrollY <= document.documentElement.clientHeight - barsHeight - GAP;
+  }
+  function endOfFrame(part) {
+    return frameOf(part)?.getBoundingClientRect().bottom ?? 0;
+  }
+  function splitIntoPages(parts) {
+    const frames = [];
+    for (const part of parts) {
+      const group = frames[frames.length - 1];
+      if (group && frameOf(part) && frameOf(group[0]) === frameOf(part)) group.push(part);
+      else frames.push([part]);
+    }
+    const split = [[]];
+    const page2 = () => split[split.length - 1];
+    for (const group of frames) {
+      if (page2().length && !fits([...page2(), ...group]) && fits(group)) split.push([]);
+      for (const part of group) {
+        if (page2().length && !fits([...page2(), part])) split.push([]);
+        page2().push(part);
+      }
+    }
+    return split;
+  }
+  function titleOf(part) {
+    const titled = part.closest("[data-page-title]");
+    if (titled) return titled.dataset.pageTitle;
+    return (frameOf(part) ?? part).querySelector("h2, h3")?.textContent ?? "";
+  }
+  function renderPage() {
+    const parts = pages[currentPage];
+    showParts(parts);
+    query("b", bar).textContent = titleOf(parts[0]);
+    query("span", bar).textContent = `${currentPage + 1} of ${pages.length}`;
+    previousButton.disabled = currentPage === 0;
+    nextButton.disabled = currentPage === pages.length - 1;
+  }
+  function clearPages() {
+    for (const element of queryAll(".offPage")) element.classList.remove("offPage");
+    document.body.classList.remove("isPaged");
+    bar.hidden = true;
+    pages = [];
+  }
+  function layoutPages() {
+    clearPages();
+    if (!section || !PHONE.matches) return;
+    const parts = allParts();
+    if (parts.length < 2 || fits(parts)) return;
+    bar.hidden = false;
+    document.body.classList.add("isPaged");
+    pages = splitIntoPages(parts);
+    currentPage = Math.min(currentPage, pages.length - 1);
+    renderPage();
+  }
+  function openPages(opened, startPage = 0) {
+    section = partSelectors.has(opened) ? opened : null;
+    currentPage = startPage;
+    layoutPages();
+  }
+  function pageNumber() {
+    return currentPage;
+  }
+  function turnTo(page2) {
+    if (page2 < 0 || page2 >= pages.length || page2 === currentPage) return;
+    currentPage = page2;
+    renderPage();
+    scrollTo({ top: 0, behavior: "instant" });
+    document.dispatchEvent(new Event("pageturn"));
+  }
+  function revealOnPage(element) {
+    const page2 = pages.findIndex((parts) => parts.some((part) => part.contains(element) || element.contains(part)));
+    if (page2 < 0) return false;
+    turnTo(page2);
+    return true;
+  }
+  function listenForSwipes() {
+    let start2 = null;
+    const main = query("main");
+    main.addEventListener(
+      "touchstart",
+      (event) => {
+        const touch = event.touches[0];
+        const isElsewhere = event.target.closest(".pad, input, select, [data-no-swipe]");
+        const isAtEdge = touch.clientX < SCREEN_EDGE || touch.clientX > innerWidth - SCREEN_EDGE;
+        start2 = event.touches.length === 1 && !isElsewhere && !isAtEdge ? touch : null;
+      },
+      { passive: true }
+    );
+    main.addEventListener(
+      "touchend",
+      (event) => {
+        if (!start2) return;
+        const end = event.changedTouches[0];
+        const across = end.clientX - start2.clientX;
+        const down = end.clientY - start2.clientY;
+        start2 = null;
+        if (Math.abs(across) < SWIPE_DISTANCE || Math.abs(across) < 2 * Math.abs(down)) return;
+        turnTo(currentPage + (across < 0 ? 1 : -1));
+      },
+      { passive: true }
+    );
+  }
+  function initPages(screens) {
+    for (const [selector, parts] of Object.entries(screens)) partSelectors.set(query(selector), parts);
+    query("footer").before(bar);
+    previousButton.addEventListener("click", () => turnTo(currentPage - 1));
+    nextButton.addEventListener("click", () => turnTo(currentPage + 1));
+    listenForSwipes();
+    let width = 0;
+    let height = 0;
+    addEventListener("resize", () => {
+      const { clientWidth, clientHeight } = document.documentElement;
+      if (clientWidth === width && clientHeight === height) return;
+      width = clientWidth;
+      height = clientHeight;
+      layoutPages();
+    });
+    void document.fonts?.ready.then(layoutPages);
+  }
+
   // kanji/src/schedule.ts
   var KANJI_PER_DAY = 3;
   var RECENT_COUNT = 9;
@@ -17055,16 +17442,19 @@ footer {
   }
   function refresh() {
     renderers.get(currentView)?.();
+    layoutPages();
   }
-  function show(view, tab = TAB_OF[view]) {
+  function show(view, tab = TAB_OF[view], startPage = 0) {
     stopSpeaking();
+    clearPages();
     currentView = view;
     if (TAB_OF[view] === "today") todayView = view;
     document.body.dataset.view = view;
-    for (const section of queryAll("main > section")) section.hidden = section.id !== `${view}View`;
+    for (const section2 of queryAll("main > section")) section2.hidden = section2.id !== `${view}View`;
     for (const button of queryAll("nav button")) button.setAttribute("aria-selected", String(button.dataset.tab === tab));
     scrollTo(0, 0);
-    refresh();
+    renderers.get(view)?.();
+    openPages(query(`#${view}View`), startPage);
   }
 
   // kanji/src/guide.ts
@@ -17154,7 +17544,7 @@ footer {
   }
 
   // kanji/src/ui/definition.ts
-  var GAP = 8;
+  var GAP2 = 8;
   var COMFORTABLE_HEIGHT = 300;
   var card = query("#definition");
   var content = query("#definitionContent");
@@ -17196,21 +17586,22 @@ footer {
     if (!openWord) return;
     const word = openWord.getClientRects()[0];
     const top = query("header").getBoundingClientRect().bottom;
-    const bottom = query("footer").getBoundingClientRect().top;
+    const pageBar = query("#pageBar");
+    const bottom = (pageBar.hidden ? query("footer") : pageBar).getBoundingClientRect().top;
     if (!word || word.bottom < top || word.top > bottom) {
       closeDefinition();
       return;
     }
     const wordTop = Math.min(word.top, openWord.querySelector("rt")?.getClientRects()[0]?.top ?? word.top);
-    const roomAbove = wordTop - Math.max(top, 0) - 2 * GAP;
-    const roomBelow = bottom - word.bottom - 2 * GAP;
+    const roomAbove = wordTop - Math.max(top, 0) - 2 * GAP2;
+    const roomBelow = bottom - word.bottom - 2 * GAP2;
     if (chooseSide) {
       isAbove = roomBelow < Math.min(COMFORTABLE_HEIGHT, card.scrollHeight) && roomAbove > roomBelow;
       card.style.maxHeight = `${Math.max(120, isAbove ? roomAbove : roomBelow)}px`;
     }
-    const farthestLeft = document.documentElement.clientWidth - card.offsetWidth - GAP;
-    card.style.left = `${Math.max(GAP, Math.min(word.left - GAP, farthestLeft))}px`;
-    card.style.top = `${isAbove ? wordTop - card.offsetHeight - GAP : word.bottom + GAP}px`;
+    const farthestLeft = document.documentElement.clientWidth - card.offsetWidth - GAP2;
+    card.style.left = `${Math.max(GAP2, Math.min(word.left - GAP2, farthestLeft))}px`;
+    card.style.top = `${isAbove ? wordTop - card.offsetHeight - GAP2 : word.bottom + GAP2}px`;
   }
   function closeDefinition() {
     if (card.matches(":popover-open")) card.hidePopover();
@@ -17280,6 +17671,7 @@ footer {
       { capture: true, passive: true }
     );
     addEventListener("resize", () => placeCard(true));
+    document.addEventListener("pageturn", closeDefinition);
   }
 
   // kanji/src/ui/study.ts
@@ -17288,6 +17680,7 @@ footer {
   var renderedKanji = "";
   var isLesson = false;
   var cameFrom = "today";
+  var cameFromPage = 0;
   var justSkipped = null;
   var trail = [];
   function lessonKanji() {
@@ -17299,11 +17692,13 @@ footer {
     if (!wanted) return;
     justSkipped = null;
     trail = [];
+    cameFromPage = 0;
     isLesson = true;
     cameFrom = "today";
     open(wanted);
   }
   function studyKanji(kanji, from = "browse") {
+    if (getView() === from) cameFromPage = pageNumber();
     isLesson = false;
     trail = [];
     cameFrom = from;
@@ -17311,20 +17706,26 @@ footer {
   }
   function followKanji(kanji) {
     const { scrollTop } = document.documentElement;
-    trail.push({ kanji: currentKanji, isLesson, scrollTop, detailsScrollTop: query("#studyDetails").scrollTop });
+    trail.push({
+      kanji: currentKanji,
+      isLesson,
+      scrollTop,
+      detailsScrollTop: query("#studyDetails").scrollTop,
+      page: pageNumber()
+    });
     isLesson = false;
     open(kanji);
   }
   function goBack() {
     const visit = trail.pop();
     if (!visit) {
-      show(cameFrom);
+      show(cameFrom, void 0, cameFromPage);
       return;
     }
     isLesson = visit.isLesson;
     currentKanji = visit.kanji;
     studyPad.clear();
-    show("study", cameFrom === "browse" ? "browse" : "today");
+    show("study", cameFrom === "browse" ? "browse" : "today", visit.page);
     query("#studyDetails").scrollTop = visit.detailsScrollTop;
     scrollTo({ top: visit.scrollTop, behavior: "instant" });
   }
@@ -17439,6 +17840,7 @@ footer {
       input.addEventListener("change", () => {
         changeSettings({ [setting]: input.checked });
         apply();
+        layoutPages();
       });
     }
     apply();
@@ -17552,6 +17954,7 @@ footer {
     renderScore(session.right, session.total, session.grade);
     query("#resultList").innerHTML = session.missed.length ? `<p class="note">The answers to this older quiz are no longer kept. You missed:</p><div class="tiles">${session.missed.map((kanji) => `<button type="button" class="jp" data-kanji="${kanji}">${kanji}</button>`).join("")}</div>` : '<p class="note">The answers to this older quiz are no longer kept. You got every kanji right.</p>';
     query("#resultRetry").hidden = true;
+    layoutPages();
   }
   function renderScore(right, total, grade2) {
     query("#resultScore").textContent = String(right);
@@ -17606,6 +18009,7 @@ footer {
       shownQuiz.questions[Number(button.dataset.mark)].overruled = button.dataset.right === "true";
       record(shownQuiz, true);
       render2();
+      layoutPages();
     }
   }
   function initResults() {
@@ -17865,8 +18269,8 @@ footer {
     const rows = Math.max(3, Math.floor(chart.clientHeight / CELL_SIZE));
     const list = shownKanji();
     const perPage = columns * rows;
-    const pages = Math.max(1, Math.ceil(list.length / perPage));
-    page = Math.min(Math.max(0, page), pages - 1);
+    const pages2 = Math.max(1, Math.ceil(list.length / perPage));
+    page = Math.min(Math.max(0, page), pages2 - 1);
     chart.style.setProperty("--columns", String(columns));
     chart.style.setProperty("--rows", String(rows));
     chart.innerHTML = list.slice(page * perPage, (page + 1) * perPage).map(
@@ -17874,9 +18278,9 @@ footer {
     ).join("");
     if (!list.length)
       chart.innerHTML = '<p class="note">Nothing matches. Try a kanji, an English meaning or a reading in kana.</p>';
-    query("#pageLabel").textContent = `Page ${page + 1} of ${pages}`;
+    query("#pageLabel").textContent = `Page ${page + 1} of ${pages2}`;
     query("#pagePrevious").disabled = page === 0;
-    query("#pageNext").disabled = page === pages - 1;
+    query("#pageNext").disabled = page === pages2 - 1;
     for (const tab of queryAll("#gradeTabs button")) {
       tab.setAttribute("aria-pressed", String(!searchText && Number(tab.dataset.grade) === grade));
     }
@@ -17901,7 +18305,7 @@ footer {
     if (liveQuiz() && !replaceArmed) {
       replaceArmed = true;
       query("#gradeQuizStart").textContent = "Start anyway";
-      query("#gradeQuizNote").textContent = "This replaces your unfinished quiz.";
+      query("#gradeQuizNote").textContent = "Replaces your open quiz.";
       return;
     }
     const kanjiList = shuffle(allKanji.filter((info) => info.grade === grade)).map((info) => info.kanji);
@@ -18177,7 +18581,7 @@ footer {
     button.append(date, count);
     button.addEventListener("click", () => {
       setOpen(day, true);
-      day.scrollIntoView({ block: "start" });
+      if (!revealOnPage(day)) day.scrollIntoView({ block: "start" });
       day.focus({ preventScroll: true });
     });
     const entry = document.createElement("li");
@@ -18194,7 +18598,7 @@ footer {
     query("[data-credits]").addEventListener("click", (event) => {
       event.preventDefault();
       show("updates");
-      query("#credits").scrollIntoView();
+      if (!revealOnPage(query("#credits"))) query("#credits").scrollIntoView();
       query("#credits").focus({ preventScroll: true });
     });
   }
@@ -18217,6 +18621,13 @@ footer {
     initSettings();
     initToday();
     initUpdates();
+    initPages({
+      "#todayView": ".panel",
+      "#studyView": ".drawing, .identity, #studyReadings, .trick, .listening, #studyWords > article",
+      "#resultsView": ".resultTop, .resultsNote, #resultList > *",
+      "#settingsView": ".settingsGroup",
+      "#updatesView": ".about li, .contents, .day li"
+    });
     query("#home").addEventListener("click", () => show("today"));
     loadProgress();
     query("#loading").hidden = true;

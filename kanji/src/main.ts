@@ -1,6 +1,7 @@
 import { kanjiInfo, loadKanji } from './data';
 import { query } from './dom';
 import { initBrush } from './pad';
+import { initPages } from './pages';
 import { loadProgress } from './progress';
 import { initSpeech } from './speech';
 import { initBrowse } from './ui/browse';
@@ -29,6 +30,13 @@ async function start(): Promise<void> {
   initSettings();
   initToday();
   initUpdates();
+  initPages({
+    '#todayView': '.panel',
+    '#studyView': '.drawing, .identity, #studyReadings, .trick, .listening, #studyWords > article',
+    '#resultsView': '.resultTop, .resultsNote, #resultList > *',
+    '#settingsView': '.settingsGroup',
+    '#updatesView': '.about li, .contents, .day li',
+  });
   query('#home').addEventListener('click', () => show('today'));
   loadProgress();
   query('#loading').hidden = true;

@@ -84,6 +84,7 @@ If a change uses something made by someone else, credit it in the same commit: i
 | `*/src/grader.ts` | The stroke-matching drawing check. |
 | `*/src/pad.ts` | The drawing pad: input, pen pressure and brush sizes. |
 | `*/src/speech.ts` | Audio: VOICEVOX clips or the device voice. |
+| `*/src/pages.ts` | Splits long screens into pages on phones. The same file in both sites. |
 | `*/src/store.ts` | What is saved in local storage. |
 | `kana/src/kvg.json` | Stroke data for the kana. |
 | `kanji/src/schedule.ts` | Which kanji are new today, in the daily quiz, or known well. |

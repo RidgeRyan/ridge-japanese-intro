@@ -2,6 +2,7 @@ import { gradeName, kanjiInfo } from '../data';
 import { escapeHtml, query, queryAll, SPEAKER_ICON } from '../dom';
 import { strokesSvg } from '../guide';
 import { paint } from '../pad';
+import { layoutPages } from '../pages';
 import { getSessions, recordQuiz } from '../progress';
 import { isAnswered, isRight, resultsByKanji, wordOf } from '../quiz';
 import { speak } from '../speech';
@@ -77,6 +78,7 @@ export function openSavedResults(id: number): void {
         .join('')}</div>`
     : '<p class="note">The answers to this older quiz are no longer kept. You got every kanji right.</p>';
   query('#resultRetry').hidden = true;
+  layoutPages();
 }
 
 function renderScore(right: number, total: number, grade?: number): void {
@@ -148,6 +150,7 @@ function onResultClick(event: Event): void {
     shownQuiz.questions[Number(button.dataset.mark)].overruled = button.dataset.right === 'true';
     record(shownQuiz, true);
     render();
+    layoutPages();
   }
 }
 

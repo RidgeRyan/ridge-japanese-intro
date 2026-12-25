@@ -7,7 +7,7 @@ export interface Sentence {
   text: string;
   english: string;
   clip: string;
-  /** start, length and dictionary entry of each word in the plain text, one after the other */
+  /** start, length, dictionary entry and meaning here of each word in the plain text, one after the other */
   parts?: number[];
 }
 

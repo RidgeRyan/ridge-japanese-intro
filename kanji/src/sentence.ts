@@ -47,12 +47,12 @@ export function sentenceHtml(sentence: Sentence): string {
     }
     return taken;
   };
-  for (let index = 0; index < parts.length; index += 3) {
-    const [start, length, entry] = parts.slice(index, index + 3);
+  for (let index = 0; index < parts.length; index += 4) {
+    const [start, length, entry, meaning] = parts.slice(index, index + 4);
     html += piecesHtml(takeUntil(start));
     const word = takeUntil(start + length);
     const written = escapeHtml(word.map((piece) => piece.written).join(''));
-    html += `<span class="word" role="button" tabindex="0" data-entry="${entry}" data-written="${written}">${piecesHtml(word)}</span>`;
+    html += `<span class="word" role="button" tabindex="0" data-entry="${entry}" data-meaning="${meaning}" data-written="${written}">${piecesHtml(word)}</span>`;
   }
   return html + piecesHtml(takeUntil(Infinity));
 }

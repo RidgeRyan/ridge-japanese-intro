@@ -12,6 +12,7 @@ import {
   todaysKanji,
   type Entries,
 } from '../src/schedule';
+import { searchKanji } from '../src/search';
 import type { Stroke } from '../src/types';
 
 const dataFolder = process.env.DATA_FOLDER ?? 'kanji';
@@ -139,6 +140,37 @@ for (const [reading, typed, expected] of readingCases) {
 }
 for (const info of allKanji) {
   for (const word of info.words) expect(readingMatches(word.reading, [word.reading]), `${word.reading} matches itself`);
+}
+
+const found = (text: string) => searchKanji(allKanji, text).map((info) => info.kanji);
+const searchCases: [string, string][] = [
+  ['mizu', '水'],
+  ['MIZU', '水'],
+  ['みず', '水'],
+  ['スイ', '水'],
+  ['water', '水'],
+  ['水', '水'],
+  ['taberu', '食'],
+  ['shoku', '食'],
+  ['syoku', '食'],
+  ['kyou', '京'],
+  ['kyō', '京'],
+  ['tsuki', '月'],
+  ['sake', '酒'],
+  ['to', '戸'],
+  ['hi', '火'],
+  ['hi', '日'],
+];
+for (const [text, kanji] of searchCases) expect(found(text).includes(kanji), `searching ${text} finds ${kanji}`);
+expect(found('to').indexOf('戸') < found('to').indexOf('町'), 'a reading comes before the start of an English word');
+expect(found('zzzz').length === 0, 'nonsense finds nothing');
+// every kanji can be found by each of its readings and by its meaning
+for (const info of allKanji) {
+  expect(searchKanji([info], info.meaning).length === 1, `${info.kanji} is found by its meaning`);
+  for (const reading of [...info.on, ...info.kun]) {
+    const plain = reading.replace(/[.-]/g, '');
+    expect(searchKanji([info], plain).length === 1, `${info.kanji} is found by ${plain}`);
+  }
 }
 
 // 12 days of three a day, always quizzed on those and six earlier ones, with one kanji missed every time

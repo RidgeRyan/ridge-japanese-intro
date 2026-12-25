@@ -2,9 +2,9 @@
 import { allKanji, gradeName } from '../data';
 import { prefersReducedMotion, escapeHtml, query, queryAll } from '../dom';
 import { entries } from '../progress';
-import { toHiragana } from '../reading';
 import { questionCount, shuffle } from '../quiz';
 import { statusOf } from '../schedule';
+import { searchKanji } from '../search';
 import { changeSettings, settings } from '../store';
 import type { KanjiInfo } from '../types';
 import { SWIPE } from '../pages';
@@ -26,18 +26,8 @@ let searchText = '';
 /** set after the first tap on Start while another quiz is unfinished */
 let replaceArmed = false;
 
-function matchesSearch(info: KanjiInfo, text: string): boolean {
-  if ([...text].includes(info.kanji)) return true;
-  const lower = text.toLowerCase();
-  if ([info.meaning, ...info.also].some((meaning) => ` ${meaning.toLowerCase()}`.includes(` ${lower}`))) return true;
-  const kana = toHiragana(text);
-  return [...info.on, ...info.kun].some((reading) => toHiragana(reading).replace('.', '') === kana);
-}
-
 function shownKanji(): KanjiInfo[] {
-  return searchText
-    ? allKanji.filter((info) => matchesSearch(info, searchText))
-    : allKanji.filter((info) => info.grade === grade);
+  return searchText ? searchKanji(allKanji, searchText) : allKanji.filter((info) => info.grade === grade);
 }
 
 function chartRows(): HTMLElement[] {
@@ -95,7 +85,7 @@ function renderChart(): void {
     html += `<div class="chartRow">${buttons.join('')}</div>`;
   }
   chart.innerHTML =
-    html || '<p class="note">Nothing matches. Try a kanji, an English meaning or a reading in kana.</p>';
+    html || '<p class="note">Nothing matches. Try a kanji, an English meaning or a reading in kana or romaji.</p>';
   page = Math.min(page, pageCount() - 1);
   isGliding = false;
   chart.scrollTop = scrollTopOf(page);

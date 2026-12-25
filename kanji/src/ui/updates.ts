@@ -1,4 +1,5 @@
 import { query, queryAll } from '../dom';
+import { revealOnPage } from '../pages';
 import { show } from '../view';
 
 /** the most of a day's list that shows before "Show more", in pixels (matches max-height in styles.css) */
@@ -46,7 +47,7 @@ function contentsEntry(day: HTMLElement): HTMLLIElement {
   button.append(date, count);
   button.addEventListener('click', () => {
     setOpen(day, true);
-    day.scrollIntoView({ block: 'start' });
+    if (!revealOnPage(day)) day.scrollIntoView({ block: 'start' });
     day.focus({ preventScroll: true });
   });
   const entry = document.createElement('li');
@@ -65,7 +66,7 @@ export function initUpdates(): void {
   query('[data-credits]').addEventListener('click', (event) => {
     event.preventDefault();
     show('updates');
-    query('#credits').scrollIntoView();
+    if (!revealOnPage(query('#credits'))) query('#credits').scrollIntoView();
     query('#credits').focus({ preventScroll: true });
   });
 }

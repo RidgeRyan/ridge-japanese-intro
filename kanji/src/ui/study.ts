@@ -7,6 +7,7 @@ import { createPad } from '../pad';
 import { entries, entryOf, markLearned, setAlreadyKnown } from '../progress';
 import { dayNumber, statusOf, todaysKanji } from '../schedule';
 import { plainSentence, sentenceHtml } from '../sentence';
+import { layoutPages, pageNumber } from '../pages';
 import { prepareAudio, speak } from '../speech';
 import { changeSettings, settings, type GuideMode, type Settings } from '../store';
 import type { DrawingCheck, Word } from '../types';
@@ -18,6 +19,8 @@ let currentKanji = '';
 let renderedKanji = '';
 let isLesson = false;
 let cameFrom: View = 'today';
+/** which page of that view was open, on a phone */
+let cameFromPage = 0;
 /** the last kanji skipped with "I already know this", so it can be undone */
 let justSkipped: string | null = null;
 
@@ -27,6 +30,7 @@ interface Visit {
   isLesson: boolean;
   scrollTop: number;
   detailsScrollTop: number;
+  page: number;
 }
 let trail: Visit[] = [];
 
@@ -43,6 +47,7 @@ export function studyLesson(kanji?: string | Event): void {
   if (!wanted) return;
   justSkipped = null;
   trail = [];
+  cameFromPage = 0;
   isLesson = true;
   cameFrom = 'today';
   open(wanted);
@@ -50,6 +55,7 @@ export function studyLesson(kanji?: string | Event): void {
 
 /** Open any kanji to look at or practise. */
 export function studyKanji(kanji: string, from: View = 'browse'): void {
+  if (getView() === from) cameFromPage = pageNumber();
   isLesson = false;
   trail = [];
   cameFrom = from;
@@ -59,7 +65,13 @@ export function studyKanji(kanji: string, from: View = 'browse'): void {
 /** Open a kanji from a definition, with the way back to this page. */
 function followKanji(kanji: string): void {
   const { scrollTop } = document.documentElement;
-  trail.push({ kanji: currentKanji, isLesson, scrollTop, detailsScrollTop: query('#studyDetails').scrollTop });
+  trail.push({
+    kanji: currentKanji,
+    isLesson,
+    scrollTop,
+    detailsScrollTop: query('#studyDetails').scrollTop,
+    page: pageNumber(),
+  });
   isLesson = false;
   open(kanji);
 }
@@ -67,13 +79,13 @@ function followKanji(kanji: string): void {
 function goBack(): void {
   const visit = trail.pop();
   if (!visit) {
-    show(cameFrom);
+    show(cameFrom, undefined, cameFromPage);
     return;
   }
   isLesson = visit.isLesson;
   currentKanji = visit.kanji;
   studyPad.clear();
-  show('study', cameFrom === 'browse' ? 'browse' : 'today');
+  show('study', cameFrom === 'browse' ? 'browse' : 'today', visit.page);
   query('#studyDetails').scrollTop = visit.detailsScrollTop;
   scrollTo({ top: visit.scrollTop, behavior: 'instant' });
 }
@@ -217,6 +229,7 @@ function connectToggle(selector: string, setting: 'furigana' | 'english' | 'grid
     input.addEventListener('change', () => {
       changeSettings({ [setting]: input.checked } as Partial<Settings>);
       apply();
+      layoutPages();
     });
   }
   apply();

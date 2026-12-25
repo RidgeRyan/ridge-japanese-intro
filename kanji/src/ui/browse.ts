@@ -83,7 +83,7 @@ function startGradeQuiz(): void {
   if (liveQuiz() && !replaceArmed) {
     replaceArmed = true;
     query('#gradeQuizStart').textContent = 'Start anyway';
-    query('#gradeQuizNote').textContent = 'This replaces your unfinished quiz.';
+    query('#gradeQuizNote').textContent = 'Replaces your open quiz.';
     return;
   }
   const kanjiList = shuffle(allKanji.filter((info) => info.grade === grade)).map((info) => info.kanji);

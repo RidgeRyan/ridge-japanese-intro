@@ -5,6 +5,7 @@
  */
 import { query } from './dom';
 import { initBrush } from './pad';
+import { initPages } from './pages';
 import { initSpeech } from './speech';
 import { show, state } from './state';
 import { initPractice, practiseKana } from './ui/practice';
@@ -20,6 +21,12 @@ initQuiz();
 initResults();
 initPractice();
 initUpdates();
+initPages({
+  '#vSetup': '.settingsGroup, aside',
+  '#vRes': '.score, #rPend, #rList > *',
+  '#vPrac': '#vPrac > div',
+  '#vLog': '.about li, .contents, .day li',
+});
 
 // header and tabs
 query('#home').addEventListener('click', () => show('setup'));

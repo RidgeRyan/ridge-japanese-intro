@@ -91,7 +91,7 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
     <button type="button" class="button main" id="lessonDone">Got it, next</button>
   </div>
   <div class="studyBody">
-    <div class="drawing">
+    <div class="drawing" data-page-title="Draw">
       <div class="pad"><svg id="studyGuide" viewBox="0 0 109 109" aria-hidden="true"></svg><canvas id="studyPad" aria-label="Drawing pad"></canvas></div>
       <div class="tools">
         <button type="button" class="button" id="studyUndo">Undo</button><button type="button" class="button" id="studyClear">Clear</button><button type="button" class="button brush" id="studyBrush" data-tip="Brush: medium"><i></i></button><button type="button" class="button" id="studyCheckButton">Check</button>
@@ -102,12 +102,11 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
       <p class="note" id="studyCheck" aria-live="polite"></p>
     </div>
     <div id="studyDetails" tabindex="-1">
-      <div class="identity"><span class="jp" lang="ja" id="studyKanji"></span><div><h2 id="studyMeaning"></h2><p id="studyAlso"></p><p class="note" id="studyFacts"></p></div></div>
-      <dl id="studyReadings"></dl>
-      <div class="trick"><h3>How to remember it</h3><p id="studyTrick"></p></div>
-      <div class="listening"><label class="toggle"><input type="checkbox" id="toggleFurigana">Furigana</label><label class="toggle"><input type="checkbox" id="toggleEnglish">English</label><button type="button" class="button auto" id="studyAuto">Auto-play: off</button><label class="volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" min="0" max="100" step="5" aria-label="Volume"></label></div>
-      <p class="note" id="definitionHint">Tap a word in a sentence for its definition.</p>
-      <div id="studyWords"></div>
+      <div class="identity" data-page-title="Meaning"><span class="jp" lang="ja" id="studyKanji"></span><div><h2 id="studyMeaning"></h2><p id="studyAlso"></p><p class="note" id="studyFacts"></p></div></div>
+      <dl id="studyReadings" data-page-title="Readings"></dl>
+      <div class="trick" data-page-title="Memory trick"><h3>How to remember it</h3><p id="studyTrick"></p></div>
+      <div class="listening" data-page-title="Words"><label class="toggle"><input type="checkbox" id="toggleFurigana">Furigana</label><label class="toggle"><input type="checkbox" id="toggleEnglish">English</label><button type="button" class="button auto" id="studyAuto">Auto-play: off</button><label class="volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" min="0" max="100" step="5" aria-label="Volume"></label><p class="note" id="definitionHint">Tap a word in a sentence for its definition.</p></div>
+      <div id="studyWords" data-page-title="Words"></div>
     </div>
   </div>
 </section>
@@ -133,9 +132,10 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
   <div class="quizFoot"><span class="note" id="quizFeedback" aria-live="polite"></span><button type="button" class="button" id="quizRetry" hidden>Try again</button><button type="button" class="button main" id="quizNext">Next</button></div>
 </section>
 
-<section id="resultsView" hidden>
-  <div class="resultTop"><p class="tally"><b id="resultScore"></b> <span id="resultTotal"></span></p><span class="spacer"></span><button type="button" class="button" id="resultRetry">Quiz the ones I missed</button><button type="button" class="button main" id="resultMenu">Back to main menu</button></div>
-  <p class="note">A kanji counts as right when all its questions are. If the check got one wrong, tap Right or Wrong to correct it.</p>
+<section id="resultsView" data-page-title="Results" hidden>
+  <div class="resultTop"><p class="tally"><b id="resultScore"></b> <span id="resultTotal"></span></p></div>
+  <div class="resultActions" data-bottom-bar><button type="button" class="button" id="resultRetry">Quiz the ones I missed</button><button type="button" class="button main" id="resultMenu">Back to main menu</button></div>
+  <p class="note resultsNote">A kanji counts as right when all its questions are. If the check got one wrong, tap Right or Wrong to correct it.</p>
   <div id="resultList"></div>
 </section>
 
@@ -152,21 +152,32 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
 </section>
 
 <section id="settingsView" hidden>
-  <div class="row" role="group" aria-labelledby="orderLabel"><b id="orderLabel">New kanji</b><div class="chips">
-    <input type="radio" name="order" id="orderGrade" value="grade"><label for="orderGrade">By school grade</label>
-    <input type="radio" name="order" id="orderFrequency" value="frequency"><label for="orderFrequency">Most used first</label>
-  </div></div>
-  <div class="row" role="group" aria-labelledby="kindsLabel"><b id="kindsLabel">Quiz questions</b><div class="chips">
-    <input type="checkbox" name="kinds" id="kindDraw" value="draw"><label for="kindDraw">Draw the kanji</label>
-    <input type="checkbox" name="kinds" id="kindMeaning" value="meaning"><label for="kindMeaning">Pick the meaning</label>
-    <input type="checkbox" name="kinds" id="kindReading" value="reading"><label for="kindReading">Type the reading</label>
-  </div></div>
-  <div class="row" role="group" aria-labelledby="optionLabel"><b id="optionLabel">Options</b><div class="chips">
-    <input type="checkbox" id="showAnswers"><label for="showAnswers">Show answers as I go</label>
-    <input type="checkbox" class="toggleGrid" id="gridSetting"><label for="gridSetting">Grid on pad</label>
-  </div></div>
-  <div class="row"><b><label for="voiceMenu">Voice</label></b><div class="voice"><select class="button" id="voiceMenu"></select><button type="button" class="button" id="voiceTest">Test</button><label class="volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" min="0" max="100" step="5" aria-label="Volume"></label></div></div>
-  <p class="note">Changes apply to the next quiz you start.</p>
+  <div class="settingsGroup">
+    <h2>Lessons</h2>
+    <div class="row" role="group" aria-labelledby="orderLabel"><b id="orderLabel">Order of new kanji</b><div class="chips">
+      <input type="radio" name="order" id="orderGrade" value="grade"><label for="orderGrade">By school grade</label>
+      <input type="radio" name="order" id="orderFrequency" value="frequency"><label for="orderFrequency">Most used first</label>
+    </div></div>
+  </div>
+  <div class="settingsGroup">
+    <h2>Quiz</h2>
+    <div class="row" role="group" aria-labelledby="kindsLabel"><b id="kindsLabel">Questions</b><div class="chips">
+      <input type="checkbox" name="kinds" id="kindDraw" value="draw"><label for="kindDraw">Draw the kanji</label>
+      <input type="checkbox" name="kinds" id="kindMeaning" value="meaning"><label for="kindMeaning">Pick the meaning</label>
+      <input type="checkbox" name="kinds" id="kindReading" value="reading"><label for="kindReading">Type the reading</label>
+    </div></div>
+    <div class="row" role="group" aria-labelledby="answersLabel"><b id="answersLabel">Answers</b><div class="chips">
+      <input type="checkbox" id="showAnswers"><label for="showAnswers">Show answers as I go</label>
+    </div></div>
+    <p class="note">Changes apply to the next quiz you start.</p>
+  </div>
+  <div class="settingsGroup">
+    <h2>Drawing and sound</h2>
+    <div class="row" role="group" aria-labelledby="padLabel"><b id="padLabel">Drawing pad</b><div class="chips">
+      <input type="checkbox" class="toggleGrid" id="gridSetting"><label for="gridSetting">Show the grid</label>
+    </div></div>
+    <div class="row"><b><label for="voiceMenu">Voice</label></b><div class="voice"><select class="button" id="voiceMenu"></select><button type="button" class="button" id="voiceTest">Test</button><label class="volume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" min="0" max="100" step="5" aria-label="Volume"></label></div></div>
+  </div>
 </section>
 
 <section id="updatesView" hidden>
@@ -217,6 +228,8 @@ The kanji, word, stroke and sentence data, the VOICEVOX audio and the fonts are 
       <h3>December 24, 2026</h3>
       <ul>
         <li>On phones, there is space beside the lesson drawing grid, so you can scroll the page there without drawing.</li>
+        <li>On phones, long screens are split into pages. Turn them with the arrows at the bottom, or swipe.</li>
+        <li>Settings are grouped into frames by subject.</li>
         <li>Tap a word in a sentence to see its definition, with links to its kanji.</li>
         <li>A definition now starts with what the word means in that sentence, when it has several meanings.</li>
         <li>Fixed the furigana in about 30 sentences.</li>

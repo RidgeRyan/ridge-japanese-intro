@@ -2,6 +2,7 @@ import { checkDrawing, grader } from '../check';
 import { escapeHtml, prefersReducedMotion, query, queryAll } from '../dom';
 import { ALL_KANA, inScript, toHiragana, toKatakana } from '../kana';
 import { createPad } from '../pad';
+import { revealOnPage } from '../pages';
 import { KEYS, store } from '../store';
 import { onShow, show, state } from '../state';
 import { practiceSpeak, speak } from '../speech';
@@ -353,10 +354,14 @@ function initChartNavigation(): void {
     if (!button) return;
     pickKana(Number(button.dataset.kanaIndex));
     // on narrow screens the pad is above the chart, so bring it into view
-    if (matchMedia('(max-width:760px)').matches) {
-      query('#vPrac .ptitle').scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    const title = query('#vPrac .ptitle');
+    if (!revealOnPage(title) && matchMedia('(max-width:760px)').matches) {
+      title.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     }
   });
+
+  // on phones the chart has its own page, and forgets its position while that is hidden
+  document.addEventListener('pageturn', () => state.view === 'practice' && jumpToKana(state.practice.index));
 
   let scrollTimer = 0;
   query('#pScroll').addEventListener('scroll', () => {

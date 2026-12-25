@@ -878,6 +878,21 @@ button.hrow:hover::before {
   line-height: 1.1;
   min-height: 0;
 }
+.prompt #qShowRomaji {
+  width: 8.5em;
+  height: 46px;
+  padding: 0;
+}
+/* pressed, it is the romaji */
+.prompt #qShowRomaji:disabled {
+  border-color: transparent;
+  background: none;
+  color: var(--ink);
+  font-size: 28px;
+  line-height: 1;
+  opacity: 1;
+  width: calc(8.5em * 16 / 28);
+}
 .big {
   font-size: clamp(96px, 18vw, 150px);
   line-height: 1.1;
@@ -1886,6 +1901,7 @@ body.nogrid .pad.gd::after {
     <div class="prompt">
       <p class="ask" id="qAsk"></p>
       <button class="play" id="qPlay" type="button" aria-label="Play sound"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+      <button class="btn" id="qShowRomaji" type="button">Show romaji</button>
       <div class="rom" id="qRom"></div>
       <div class="big jp" id="qKana"></div>
     </div>
@@ -1947,6 +1963,7 @@ body.nogrid .pad.gd::after {
       <ul>
         <li>On phones, there is space beside the practice drawing grid, so you can scroll the page there without drawing.</li>
         <li>On phones, long screens are split into pages. Swipe up or down to go from one to the next.</li>
+        <li>Draw from sound questions have a button to show the romaji.</li>
         <li>The quiz settings are grouped into frames by subject.</li>
         <li>On the practice page, “No guide” and the hide button each hide both the guide and the chart, to draw from memory.</li>
         <li>Added missing credits for the speaker icon and the makers of the fonts.</li>
@@ -3715,6 +3732,11 @@ body.nogrid .pad.gd::after {
   function showingAnswers() {
     return !!state.settings?.showAnswers;
   }
+  function renderRomajiButton(question) {
+    const button = query("#qShowRomaji");
+    button.textContent = question.romajiShown ? question.romaji : "Show romaji";
+    button.disabled = !!question.romajiShown;
+  }
   function renderQuestion() {
     const quiz = activeQuiz();
     const question = quiz.questions[quiz.index];
@@ -3725,10 +3747,14 @@ body.nogrid .pad.gd::after {
     query("#qKana").textContent = "";
     query("#qRom").textContent = "";
     query("#qPlay").classList.remove("hide");
+    query("#qShowRomaji").classList.add("hide");
     if (question.type === "draw") {
       query("#qAsk").textContent = `Write this in ${question.script}`;
       if (state.settings?.drawingPrompt === "romaji" || isSilent() || soundIsAmbiguous(question)) {
         query("#qRom").textContent = question.romaji;
+      } else {
+        query("#qShowRomaji").classList.remove("hide");
+        renderRomajiButton(question);
       }
       query("#aDraw").classList.remove("hide");
       quizPad.set(strokesOf(question).map((stroke) => stroke.slice()));
@@ -3844,6 +3870,11 @@ body.nogrid .pad.gd::after {
   function initQuiz() {
     onShow("quiz", renderQuestion);
     query("#qPlay").addEventListener("click", () => speak(currentQuestion().hiragana));
+    query("#qShowRomaji").addEventListener("click", () => {
+      const question = currentQuestion();
+      question.romajiShown = true;
+      renderRomajiButton(question);
+    });
     query("#undo").addEventListener("click", () => quizPad.undo());
     query("#clr").addEventListener("click", () => quizPad.clear());
     query("#aListen").addEventListener("click", (event) => {

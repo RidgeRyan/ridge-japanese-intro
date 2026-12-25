@@ -53,6 +53,8 @@ export interface Question {
   choices?: string[];
   check?: CheckResult | null;
   revealed?: boolean;
+  /** the romaji was asked for, on a draw question that only plays the sound */
+  romajiShown?: boolean;
   attempts?: number;
   firstTry?: { answer: Question['answer']; check?: CheckResult | null };
   retry?: { attempts: number; passed: boolean };

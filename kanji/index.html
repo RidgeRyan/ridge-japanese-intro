@@ -1982,7 +1982,7 @@ footer {
 </section>
 
 <section id="browseView" hidden>
-  <div class="browseTop"><input id="chartSearch" type="search" placeholder="Search: 水, water, みず" aria-label="Search kanji"><div id="gradeTabs"></div></div>
+  <div class="browseTop"><input id="chartSearch" type="search" placeholder="Search: 水, water, みず, mizu" aria-label="Search kanji"><div id="gradeTabs"></div></div>
   <div id="chart"></div>
   <div class="browseFoot"><span class="legend"><i class="new"></i>New <i class="learning"></i>Learning <i class="known"></i>Known well</span><span class="note" id="chartNote"></span><span class="spacer"></span><span class="pager"><button type="button" class="button arrow" id="pagePrevious" aria-label="Previous page">‹</button><span id="pageLabel"></span><button type="button" class="button arrow" id="pageNext" aria-label="Next page">›</button></span></div>
   <div id="gradeQuiz" role="group" aria-labelledby="gradeQuizTitle"><b id="gradeQuizTitle"></b><div class="chips">
@@ -2088,6 +2088,7 @@ footer {
         <li>On phones, there is space beside the lesson drawing grid, so you can scroll the page there without drawing.</li>
         <li>On phones, long screens are split into pages. Swipe up or down to go from one to the next.</li>
         <li>The All kanji grid scrolls up and down, with the edges of the rows before and after in sight.</li>
+        <li>The search on the All kanji page understands romaji, such as “mizu”.</li>
         <li>Settings are grouped into frames by subject.</li>
         <li>New settings: how many new kanji to learn a day, and how many learned kanji the daily quiz adds.</li>
         <li>By default, you now learn five new kanji a day and the daily quiz adds 15 learned ones.</li>
@@ -17177,67 +17178,6 @@ footer {
     connectAutoPlay("#studyAuto", "studyAutoPlay");
   }
 
-  // kanji/src/reading.ts
-  var ROWS = [
-    ["", "あいうえお"],
-    ["k", "かきくけこ"],
-    ["s", "さしすせそ"],
-    ["t", "たちつてと"],
-    ["n", "なにぬねの"],
-    ["h", "はひふへほ"],
-    ["m", "まみむめも"],
-    ["r", "らりるれろ"],
-    ["g", "がぎぐげご"],
-    ["z", "ざじずぜぞ"],
-    ["d", "だぢづでど"],
-    ["b", "ばびぶべぼ"],
-    ["p", "ぱぴぷぺぽ"]
-  ];
-  var SPELLING = { や: "ya", ゆ: "yu", よ: "yo", わ: "wa", を: "o", ゔ: "vu", ー: "-" };
-  for (const [consonant, kanaRow] of ROWS) {
-    [...kanaRow].forEach((kana, index) => SPELLING[kana] = consonant + "aiueo"[index]);
-  }
-  SPELLING["ぢ"] = "zi";
-  SPELLING["づ"] = "zu";
-  var SMALL = { ゃ: "ya", ゅ: "yu", ょ: "yo", ぁ: "a", ぃ: "i", ぅ: "u", ぇ: "e", ぉ: "o" };
-  function toHiragana(text) {
-    return text.replace(/[ァ-ヶ]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 96));
-  }
-  function romajiSpellings(reading) {
-    let spellings = [""];
-    const append = (...endings) => {
-      spellings = spellings.flatMap((start2) => endings.map((ending) => start2 + ending));
-    };
-    const characters = [...toHiragana(reading)];
-    let doubled = false;
-    characters.forEach((character, index) => {
-      if (character === "っ") {
-        doubled = true;
-      } else if (character === "ん") {
-        append("n", "nn");
-      } else if (character in SMALL && index > 0) {
-        spellings = spellings.map((spelling) => spelling.replace(/[iueo]$/, ""));
-        append(SMALL[character]);
-      } else {
-        const sound = SPELLING[character] ?? character;
-        append(doubled ? sound[0] + sound : sound);
-        doubled = false;
-      }
-    });
-    return spellings;
-  }
-  function simplifyRomaji(typed) {
-    return typed.replace(/tch/g, "tty").replace(/cch/g, "tty").replace(/ssh/g, "ssy").replace(/sh|ch|j/g, (sound) => ({ sh: "sy", ch: "ty", j: "zy" })[sound]).replace(/yy/g, "y").replace(/(sy|ty|zy)i/g, (sound) => sound[0] + "i").replace(/dzu|du/g, "zu").replace(/di/g, "zi").replace(/dy/g, "zy").replace(/ts/g, "t").replace(/f/g, "h").replace(/m(?=[bp])/g, "n").replace(/wo/g, "o");
-  }
-  function readingMatches(typed, readings) {
-    const cleaned = typed.normalize("NFKC").toLowerCase().replace(/[\s'’.·]/g, "");
-    if (!cleaned) return false;
-    if (/[ぁ-ヿ]/.test(cleaned)) return readings.some((reading) => toHiragana(reading) === toHiragana(cleaned));
-    const longVowels = (longO) => cleaned.replace(/[āīūēō]/g, (vowel) => ({ ā: "aa", ī: "ii", ū: "uu", ē: "ei", ō: longO })[vowel]);
-    const attempts = [longVowels("ou"), longVowels("oo")].map(simplifyRomaji);
-    return readings.some((reading) => romajiSpellings(reading).some((spelling) => attempts.includes(spelling)));
-  }
-
   // kanji/src/grader.ts
   var SAMPLE_COUNT = 24;
   var OUTLINE_COUNT = 48;
@@ -17464,6 +17404,67 @@ footer {
     return { passed, looksLike, notes, score: fitScore };
   }
 
+  // kanji/src/reading.ts
+  var ROWS = [
+    ["", "あいうえお"],
+    ["k", "かきくけこ"],
+    ["s", "さしすせそ"],
+    ["t", "たちつてと"],
+    ["n", "なにぬねの"],
+    ["h", "はひふへほ"],
+    ["m", "まみむめも"],
+    ["r", "らりるれろ"],
+    ["g", "がぎぐげご"],
+    ["z", "ざじずぜぞ"],
+    ["d", "だぢづでど"],
+    ["b", "ばびぶべぼ"],
+    ["p", "ぱぴぷぺぽ"]
+  ];
+  var SPELLING = { や: "ya", ゆ: "yu", よ: "yo", わ: "wa", を: "o", ゔ: "vu", ー: "-" };
+  for (const [consonant, kanaRow] of ROWS) {
+    [...kanaRow].forEach((kana, index) => SPELLING[kana] = consonant + "aiueo"[index]);
+  }
+  SPELLING["ぢ"] = "zi";
+  SPELLING["づ"] = "zu";
+  var SMALL = { ゃ: "ya", ゅ: "yu", ょ: "yo", ぁ: "a", ぃ: "i", ぅ: "u", ぇ: "e", ぉ: "o" };
+  function toHiragana(text) {
+    return text.replace(/[ァ-ヶ]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 96));
+  }
+  function romajiSpellings(reading) {
+    let spellings = [""];
+    const append = (...endings) => {
+      spellings = spellings.flatMap((start2) => endings.map((ending) => start2 + ending));
+    };
+    const characters = [...toHiragana(reading)];
+    let doubled = false;
+    characters.forEach((character, index) => {
+      if (character === "っ") {
+        doubled = true;
+      } else if (character === "ん") {
+        append("n", "nn");
+      } else if (character in SMALL && index > 0) {
+        spellings = spellings.map((spelling) => spelling.replace(/[iueo]$/, ""));
+        append(SMALL[character]);
+      } else {
+        const sound = SPELLING[character] ?? character;
+        append(doubled ? sound[0] + sound : sound);
+        doubled = false;
+      }
+    });
+    return spellings;
+  }
+  function simplifyRomaji(typed) {
+    return typed.replace(/tch/g, "tty").replace(/cch/g, "tty").replace(/ssh/g, "ssy").replace(/sh|ch|j/g, (sound) => ({ sh: "sy", ch: "ty", j: "zy" })[sound]).replace(/yy/g, "y").replace(/(sy|ty|zy)i/g, (sound) => sound[0] + "i").replace(/dzu|du/g, "zu").replace(/di/g, "zi").replace(/dy/g, "zy").replace(/ts/g, "t").replace(/f/g, "h").replace(/m(?=[bp])/g, "n").replace(/wo/g, "o");
+  }
+  function readingMatches(typed, readings) {
+    const cleaned = typed.normalize("NFKC").toLowerCase().replace(/[\s'’.·]/g, "");
+    if (!cleaned) return false;
+    if (/[ぁ-ヿ]/.test(cleaned)) return readings.some((reading) => toHiragana(reading) === toHiragana(cleaned));
+    const longVowels = (longO) => cleaned.replace(/[āīūēō]/g, (vowel) => ({ ā: "aa", ī: "ii", ū: "uu", ē: "ei", ō: longO })[vowel]);
+    const attempts = [longVowels("ou"), longVowels("oo")].map(simplifyRomaji);
+    return readings.some((reading) => romajiSpellings(reading).some((spelling) => attempts.includes(spelling)));
+  }
+
   // kanji/src/quiz.ts
   function shuffle(items) {
     const shuffled = items.slice();
@@ -17552,6 +17553,23 @@ footer {
       results.set(question.kanji, (results.get(question.kanji) ?? true) && isRight(question));
     }
     return results;
+  }
+
+  // kanji/src/search.ts
+  function searchKanji(kanjiList, text) {
+    const lower = text.toLowerCase();
+    const exact = [];
+    const partial = [];
+    for (const info of kanjiList) {
+      const meanings = [info.meaning, ...info.also].map((meaning) => meaning.toLowerCase());
+      const isExact = [...text].includes(info.kanji) || meanings.some((meaning) => meaning.split(/, */).includes(lower)) || readingMatches(
+        text,
+        [...info.on, ...info.kun].map((reading) => reading.replace(/[.-]/g, ""))
+      );
+      if (isExact) exact.push(info);
+      else if (meanings.some((meaning) => ` ${meaning}`.includes(` ${lower}`))) partial.push(info);
+    }
+    return [...exact, ...partial];
   }
 
   // kanji/src/view.ts
@@ -18390,15 +18408,8 @@ footer {
   var isGliding = false;
   var searchText = "";
   var replaceArmed = false;
-  function matchesSearch(info, text) {
-    if ([...text].includes(info.kanji)) return true;
-    const lower = text.toLowerCase();
-    if ([info.meaning, ...info.also].some((meaning) => ` ${meaning.toLowerCase()}`.includes(` ${lower}`))) return true;
-    const kana = toHiragana(text);
-    return [...info.on, ...info.kun].some((reading) => toHiragana(reading).replace(".", "") === kana);
-  }
   function shownKanji() {
-    return searchText ? allKanji.filter((info) => matchesSearch(info, searchText)) : allKanji.filter((info) => info.grade === grade);
+    return searchText ? searchKanji(allKanji, searchText) : allKanji.filter((info) => info.grade === grade);
   }
   function chartRows() {
     return queryAll("#chart .chartRow");
@@ -18441,7 +18452,7 @@ footer {
       );
       html += `<div class="chartRow">${buttons.join("")}</div>`;
     }
-    chart.innerHTML = html || '<p class="note">Nothing matches. Try a kanji, an English meaning or a reading in kana.</p>';
+    chart.innerHTML = html || '<p class="note">Nothing matches. Try a kanji, an English meaning or a reading in kana or romaji.</p>';
     page = Math.min(page, pageCount() - 1);
     isGliding = false;
     chart.scrollTop = scrollTopOf(page);

@@ -17,7 +17,7 @@ Your settings, scores and progress are saved in your browser's local storage and
 
 ## Kana Check
 
-- **Quizzes:** draw a kana from its sound, pick the kana you heard, or type the romaji for a kana. Mix them, choose hiragana, katakana or both, and pick basic kana, dakuten (が, ぱ) and combos (きゃ).
+- **Quizzes:** draw a kana from its sound (with a button to show the romaji), pick the kana you heard, or type the romaji for a kana. Mix them, choose hiragana, katakana or both, and pick basic kana, dakuten (が, ぱ) and combos (きゃ).
 - **No spoilers:** answers stay hidden until the end, unless you turn on "Show answers as I go".
 - **Automatic drawing check:** your strokes are compared with KanjiVG stroke data for shape, direction and order. You can overrule it on the results page.
 - **Drawing practice:** a kana chart with kana and stroke-order guides (still or animated), a grid, brush sizes, pen-pressure support, and an option to hide the guide and chart so you draw from memory.

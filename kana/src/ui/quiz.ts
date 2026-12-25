@@ -27,6 +27,13 @@ function showingAnswers(): boolean {
   return !!state.settings?.showAnswers;
 }
 
+/** On draw questions, the button turns into the romaji in the same place, so nothing around it moves. */
+function renderRomajiButton(question: Question): void {
+  const button = query<HTMLButtonElement>('#qShowRomaji');
+  button.textContent = question.romajiShown ? question.romaji : 'Show romaji';
+  button.disabled = !!question.romajiShown;
+}
+
 function renderQuestion(): void {
   const quiz = activeQuiz();
   const question = quiz.questions[quiz.index];
@@ -38,11 +45,15 @@ function renderQuestion(): void {
   query('#qKana').textContent = '';
   query('#qRom').textContent = '';
   query('#qPlay').classList.remove('hide');
+  query('#qShowRomaji').classList.add('hide');
 
   if (question.type === 'draw') {
     query('#qAsk').textContent = `Write this in ${question.script}`;
     if (state.settings?.drawingPrompt === 'romaji' || isSilent() || soundIsAmbiguous(question)) {
       query('#qRom').textContent = question.romaji;
+    } else {
+      query('#qShowRomaji').classList.remove('hide');
+      renderRomajiButton(question);
     }
     query('#aDraw').classList.remove('hide');
     quizPad.set(strokesOf(question).map((stroke) => stroke.slice()));
@@ -175,6 +186,11 @@ function handleKey(event: KeyboardEvent): void {
 export function initQuiz(): void {
   onShow('quiz', renderQuestion);
   query('#qPlay').addEventListener('click', () => speak(currentQuestion()!.hiragana));
+  query('#qShowRomaji').addEventListener('click', () => {
+    const question = currentQuestion()!;
+    question.romajiShown = true;
+    renderRomajiButton(question);
+  });
   query('#undo').addEventListener('click', () => quizPad.undo());
   query('#clr').addEventListener('click', () => quizPad.clear());
   query('#aListen').addEventListener('click', (event) => {

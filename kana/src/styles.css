@@ -841,6 +841,21 @@ button.hrow:hover::before {
   line-height: 1.1;
   min-height: 0;
 }
+.prompt #qShowRomaji {
+  width: 8.5em;
+  height: 46px;
+  padding: 0;
+}
+/* pressed, it is the romaji */
+.prompt #qShowRomaji:disabled {
+  border-color: transparent;
+  background: none;
+  color: var(--ink);
+  font-size: 28px;
+  line-height: 1;
+  opacity: 1;
+  width: calc(8.5em * 16 / 28);
+}
 .big {
   font-size: clamp(96px, 18vw, 150px);
   line-height: 1.1;

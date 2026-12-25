@@ -37,7 +37,7 @@ let trail: Visit[] = [];
 /* ---------- lesson ---------- */
 
 function lessonKanji(): string[] {
-  return todaysKanji(entries, allKanji, settings.order, dayNumber());
+  return todaysKanji(entries, allKanji, settings.order, dayNumber(), settings.newPerDay);
 }
 
 /** Open today's lesson at a kanji, or at the first one not learned yet. */

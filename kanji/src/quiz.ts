@@ -3,7 +3,8 @@ import { allKanji, kanjiInfo } from './data';
 import { checkDrawing } from './grader';
 import { entries } from './progress';
 import { readingMatches } from './reading';
-import { lastNine, MAX_RETURNING, returning } from './schedule';
+import { dayNumber, learnedEarlier, learnedOn } from './schedule';
+import { settings } from './store';
 import type { KanjiInfo, Question, QuestionKind, Quiz, Stroke, Word } from './types';
 
 export function shuffle<Item>(items: Item[]): Item[] {
@@ -15,9 +16,10 @@ export function shuffle<Item>(items: Item[]): Item[] {
   return shuffled;
 }
 
-/** The last nine plus a few older kanji that still need work. */
-export function kanjiToQuiz(): string[] {
-  return [...lastNine(entries), ...returning(entries).slice(0, MAX_RETURNING)];
+/** The kanji of the daily quiz: today's new ones, and as many from earlier days as the settings say. */
+export function kanjiToQuiz(): { today: string[]; earlier: string[] } {
+  const day = dayNumber();
+  return { today: learnedOn(entries, day), earlier: learnedEarlier(entries, day, settings.learnedPerQuiz) };
 }
 
 /** Rotate through a kanji's words by day, skipping words that show other kanji from the quiz when possible. */

@@ -571,6 +571,28 @@ main > section,
 .card.done small {
   color: var(--accent);
 }
+/* more than three new kanji a day */
+#lessonCards:has(> :nth-child(4)) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+#lessonCards:has(> :nth-child(4)) .card {
+  padding: 4px 4px 6px;
+}
+#lessonCards:has(> :nth-child(4)) .jp {
+  font-size: 38px;
+}
+#lessonCards:has(> :nth-child(4)) b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#lessonCards:has(> :nth-child(4)) small {
+  font-size: 11px;
+  white-space: nowrap;
+}
 .card:hover,
 .tiles button:hover {
   border-color: var(--accent);
@@ -582,6 +604,9 @@ main > section,
 }
 #recentKanji {
   margin-top: 12px;
+}
+#recentKanji .note {
+  align-self: center;
 }
 #recentKanji:empty {
   display: none;
@@ -1314,10 +1339,10 @@ b.wrong {
   gap: 18px;
   align-items: start;
 }
-/* the longest group, in the right column */
+/* the longest group, in the left column */
 @media (min-width: 761px) {
-  .settingsGroup:nth-child(2) {
-    grid-area: 1 / 2 / span 2;
+  .settingsGroup:first-child {
+    grid-area: 1 / 1 / span 2;
   }
 }
 .row {
@@ -1814,6 +1839,12 @@ footer {
     transition: none !important;
   }
 }
+@media (max-width: 760px) {
+  /* keeps the row of numbers on one line */
+  :is([name='newPerDay'], [name='learnedPerQuiz']) + label {
+    padding-inline: 12px;
+  }
+}
 </style>
 </head>
 <body class="isLoading">
@@ -1839,7 +1870,7 @@ footer {
       <div class="actions"><button type="button" class="button main" id="startLesson">Start lesson</button><span class="note" id="lessonNote"></span></div>
     </div>
     <div class="panel">
-      <h2>Quiz on your last 9</h2>
+      <h2>Daily quiz</h2>
       <div id="recentKanji" class="tiles"></div>
       <div class="actions"><button type="button" class="button main" id="resumeQuiz" hidden>Resume quiz</button><button type="button" class="button" id="startQuiz">Start quiz</button><span class="note" id="quizNote"></span></div>
     </div>
@@ -1932,6 +1963,22 @@ footer {
 <section id="settingsView" hidden>
   <div class="settingsGroup">
     <h2>Lessons</h2>
+    <div class="row" role="group" aria-labelledby="newPerDayLabel"><b id="newPerDayLabel">New kanji a day</b><div class="chips">
+      <input type="radio" name="newPerDay" id="newPerDay0" value="0"><label for="newPerDay0">None</label>
+      <input type="radio" name="newPerDay" id="newPerDay1" value="1"><label for="newPerDay1">1</label>
+      <input type="radio" name="newPerDay" id="newPerDay2" value="2"><label for="newPerDay2">2</label>
+      <input type="radio" name="newPerDay" id="newPerDay3" value="3"><label for="newPerDay3">3</label>
+      <input type="radio" name="newPerDay" id="newPerDay5" value="5"><label for="newPerDay5">5</label>
+      <input type="radio" name="newPerDay" id="newPerDay10" value="10"><label for="newPerDay10">10</label>
+    </div></div>
+    <div class="row" role="group" aria-labelledby="learnedPerQuizLabel"><b id="learnedPerQuizLabel">Learned kanji added to the daily quiz</b><div class="chips">
+      <input type="radio" name="learnedPerQuiz" id="learnedPerQuiz0" value="0"><label for="learnedPerQuiz0">None</label>
+      <input type="radio" name="learnedPerQuiz" id="learnedPerQuiz3" value="3"><label for="learnedPerQuiz3">3</label>
+      <input type="radio" name="learnedPerQuiz" id="learnedPerQuiz6" value="6"><label for="learnedPerQuiz6">6</label>
+      <input type="radio" name="learnedPerQuiz" id="learnedPerQuiz12" value="12"><label for="learnedPerQuiz12">12</label>
+      <input type="radio" name="learnedPerQuiz" id="learnedPerQuiz20" value="20"><label for="learnedPerQuiz20">20</label>
+      <input type="radio" name="learnedPerQuiz" id="learnedPerQuiz40" value="40"><label for="learnedPerQuiz40">40</label>
+    </div></div>
     <div class="row" role="group" aria-labelledby="orderLabel"><b id="orderLabel">Order of new kanji</b><div class="chips">
       <input type="radio" name="order" id="orderGrade" value="grade"><label for="orderGrade">By school grade</label>
       <input type="radio" name="order" id="orderFrequency" value="frequency"><label for="orderFrequency">Most used first</label>
@@ -1963,10 +2010,10 @@ footer {
     <section>
       <h2>How it works</h2>
       <ul>
-        <li>Learn three new kanji a day. Missed days don’t pile up.</li>
-        <li>The daily quiz covers the last nine kanji you learned. You draw each one, then either pick its meaning or type a reading, taking turns by day.</li>
+        <li>Learn a few new kanji a day, three unless you change it in Settings. Missed days don’t pile up.</li>
+        <li>The daily quiz covers today’s new kanji and some you learned earlier, six unless you change it in Settings. You draw each one, then either pick its meaning or type a reading, taking turns by day.</li>
         <li>A kanji is known well after three quiz days in a row without a miss. The three dots under it show how far along it is.</li>
-        <li>Kanji that leave the last nine before you know them well keep coming back, up to six per quiz.</li>
+        <li>Half of the earlier kanji in a quiz are the most recent. The other half are ones you don’t know well yet, so those keep coming back.</li>
         <li>Only the first quiz of the day counts, so you can repeat it as often as you like.</li>
         <li>Every grade on the All kanji page has its own quiz, with kanji picked at random. It’s practice, so it doesn’t change the dots.</li>
       </ul>
@@ -2008,6 +2055,8 @@ footer {
         <li>On phones, there is space beside the lesson drawing grid, so you can scroll the page there without drawing.</li>
         <li>On phones, long screens are split into pages. Swipe up or down to go from one to the next.</li>
         <li>Settings are grouped into frames by subject.</li>
+        <li>New settings: how many new kanji to learn a day, and how many learned kanji the daily quiz adds.</li>
+        <li>The daily quiz keeps to that number. Before, up to six older kanji could be added on top of the last nine.</li>
         <li>Tap a word in a sentence to see its definition, with links to its kanji.</li>
         <li>A definition now starts with what the word means in that sentence, when it has several meanings.</li>
         <li>Fixed the furigana in about 30 sentences.</li>
@@ -16444,6 +16493,8 @@ footer {
   };
   var settings = {
     order: "grade",
+    newPerDay: 3,
+    learnedPerQuiz: 6,
     kinds: ["draw", "meaning", "reading"],
     showAnswers: false,
     quizAutoPlay: true,
@@ -16811,10 +16862,7 @@ footer {
   }
 
   // kanji/src/schedule.ts
-  var KANJI_PER_DAY = 3;
-  var RECENT_COUNT = 9;
   var STREAK_TO_KNOW = 3;
-  var MAX_RETURNING = 6;
   function emptyEntry() {
     return {
       learnedAt: 0,
@@ -16836,26 +16884,29 @@ footer {
   function learnedNewestFirst(entries2) {
     return [...entries2].filter(([, entry]) => entry.learnedAt && !entry.alreadyKnown).sort(([, first], [, second]) => second.learnedAt - first.learnedAt).map(([kanji]) => kanji);
   }
-  function lastNine(entries2) {
-    return learnedNewestFirst(entries2).slice(0, RECENT_COUNT);
-  }
-  function returning(entries2) {
-    return learnedNewestFirst(entries2).slice(RECENT_COUNT).filter((kanji) => statusOf(entries2.get(kanji)) === "learning").sort((first, second) => {
+  function learnedEarlier(entries2, day, count) {
+    const earlier = learnedNewestFirst(entries2).filter((kanji) => entries2.get(kanji).learnedDay !== day);
+    const recentCount = Math.ceil(count / 2);
+    const older = earlier.slice(recentCount);
+    const needWork = older.filter((kanji) => statusOf(entries2.get(kanji)) === "learning").sort((first, second) => {
       const [firstEntry, secondEntry] = [entries2.get(first), entries2.get(second)];
       return firstEntry.lastQuizDay - secondEntry.lastQuizDay || firstEntry.learnedAt - secondEntry.learnedAt;
     });
+    const byPriority = /* @__PURE__ */ new Set([...earlier.slice(0, recentCount), ...needWork, ...older]);
+    const picked = new Set([...byPriority].slice(0, count));
+    return earlier.filter((kanji) => picked.has(kanji));
   }
   function learnedOn(entries2, day) {
     return learnedNewestFirst(entries2).filter((kanji) => entries2.get(kanji).learnedDay === day).reverse();
   }
-  function todaysKanji(entries2, kanjiList, order, day) {
+  function todaysKanji(entries2, kanjiList, order, day, perDay) {
     const done = learnedOn(entries2, day);
-    if (done.length >= KANJI_PER_DAY) return done;
+    if (done.length >= perDay) return done;
     let candidates = kanjiList.filter((info) => statusOf(entries2.get(info.kanji)) === "new");
     if (order === "frequency") {
       candidates = candidates.sort((first, second) => first.frequency - second.frequency);
     }
-    return done.concat(candidates.slice(0, KANJI_PER_DAY - done.length).map((info) => info.kanji));
+    return done.concat(candidates.slice(0, perDay - done.length).map((info) => info.kanji));
   }
   function recordResult(entry, right, day, amend, now) {
     const quizzedToday = entry.lastQuizDay === day;
@@ -17389,7 +17440,8 @@ footer {
     return shuffled;
   }
   function kanjiToQuiz() {
-    return [...lastNine(entries), ...returning(entries).slice(0, MAX_RETURNING)];
+    const day = dayNumber();
+    return { today: learnedOn(entries, day), earlier: learnedEarlier(entries, day, settings.learnedPerQuiz) };
   }
   function pickWord(info, day, quizzed, avoid) {
     const indexes = info.words.map((_, index) => index);
@@ -17731,7 +17783,7 @@ footer {
   var justSkipped = null;
   var trail = [];
   function lessonKanji() {
-    return todaysKanji(entries, allKanji, settings.order, dayNumber());
+    return todaysKanji(entries, allKanji, settings.order, dayNumber(), settings.newPerDay);
   }
   function studyLesson(kanji) {
     const lesson = lessonKanji();
@@ -18484,6 +18536,12 @@ footer {
       input.checked = input.value === settings.order;
       input.addEventListener("change", () => changeSettings({ order: input.value }));
     }
+    for (const name of ["newPerDay", "learnedPerQuiz"]) {
+      for (const input of queryAll(`input[name=${name}]`)) {
+        input.checked = Number(input.value) === settings[name];
+        input.addEventListener("change", () => changeSettings({ [name]: Number(input.value) }));
+      }
+    }
     const kinds = queryAll("input[name=kinds]");
     for (const input of kinds) {
       input.checked = settings.kinds.includes(input.value);
@@ -18501,12 +18559,13 @@ footer {
   }
 
   // kanji/src/ui/today.ts
+  var MAX_TILES = 14;
   function streakDots(kanji) {
     const streak = Math.min(STREAK_TO_KNOW, entryOf(kanji).streak);
     return `<span class="dots" aria-label="${streak} of ${STREAK_TO_KNOW} right days">${'<i class="on"></i>'.repeat(streak)}${"<i></i>".repeat(STREAK_TO_KNOW - streak)}</span>`;
   }
   function renderLesson() {
-    const kanjiList = todaysKanji(entries, allKanji, settings.order, dayNumber());
+    const kanjiList = todaysKanji(entries, allKanji, settings.order, dayNumber(), settings.newPerDay);
     prepareAudio(kanjiList);
     const learned = kanjiList.filter((kanji) => entryOf(kanji).learnedAt);
     query("#lessonCards").innerHTML = kanjiList.map((kanji) => {
@@ -18514,19 +18573,24 @@ footer {
       return `<button type="button" class="card${done ? " done" : ""}" data-kanji="${kanji}"><span class="jp">${kanji}</span><b>${escapeHtml(kanjiInfo(kanji).meaning)}</b><small>${done ? "✓ Learned" : "New"}</small></button>`;
     }).join("");
     const button = query("#startLesson");
+    const { newPerDay } = settings;
     const allLearned = learned.length === kanjiList.length;
     button.hidden = allLearned;
     button.textContent = learned.length ? "Continue lesson" : "Start lesson";
-    query("#lessonNote").textContent = !kanjiList.length ? "You have learned every jōyō kanji." : allLearned ? "Done for today. Three new ones tomorrow." : `${learned.length} of ${kanjiList.length} learned today`;
+    query("#lessonNote").textContent = !kanjiList.length ? newPerDay ? "You have learned every jōyō kanji." : "No new kanji, only reviews. You can change this in Settings." : allLearned ? "Done for today." + (newPerDay ? ` ${newPerDay} new tomorrow.` : "") : `${learned.length} of ${kanjiList.length} learned today`;
   }
   function renderQuizPanel() {
-    const recent = lastNine(entries);
-    const due = kanjiToQuiz();
-    const extra = due.length - recent.length;
-    const waiting = returning(entries).length;
-    query("#recentKanji").innerHTML = recent.slice().reverse().map(
+    const { today, earlier } = kanjiToQuiz();
+    const due = [...earlier.reverse(), ...today];
+    const tiles = due.slice(-MAX_TILES);
+    const waiting = [...entries].filter(
+      ([kanji, entry]) => statusOf(entry) === "learning" && !due.includes(kanji)
+    ).length;
+    const more = due.length - tiles.length;
+    const tilesHtml = tiles.map(
       (kanji) => `<button type="button" data-kanji="${kanji}" aria-label="${escapeHtml(kanjiInfo(kanji).meaning)}"><span class="jp">${kanji}</span>${streakDots(kanji)}</button>`
     ).join("");
+    query("#recentKanji").innerHTML = (more ? `<span class="note">+${more}</span>` : "") + tilesHtml;
     const quiz2 = liveQuiz();
     const takenToday = getSessions().some((session) => !session.grade && dayNumber(new Date(session.id)) === dayNumber());
     const start2 = query("#startQuiz");
@@ -18538,7 +18602,7 @@ footer {
     if (quiz2)
       resume.textContent = `Resume ${quiz2.grade ? gradeName(quiz2.grade) + " " : ""}quiz (${quiz2.index + 1} of ${quiz2.questions.length})`;
     const count = questionCount(due.length, settings.kinds);
-    query("#quizNote").textContent = !due.length ? "Learn today’s kanji first, then quiz yourself on them." : `${count} questions` + (extra ? `, including ${extra} older kanji you don’t know well yet${waiting > extra ? ` (${waiting} waiting)` : ""}` : "") + (takenToday ? ". Today’s first quiz already counted." : "");
+    query("#quizNote").textContent = !due.length ? "Learn today’s kanji first, then quiz yourself on them." : `${count} questions on ` + [today.length && `${today.length} new today`, earlier.length && `${earlier.length} learned earlier`].filter(Boolean).join(" and ") + (waiting ? `. ${waiting} more still need work` : "") + (takenToday ? ". Today’s first quiz already counted." : "");
   }
   function sessionRow(session) {
     const day = new Date(session.id).toLocaleDateString(void 0, { month: "short", day: "numeric" });
@@ -18557,8 +18621,8 @@ footer {
     query("#totalCount").textContent = `of ${total.toLocaleString()} known well`;
     query("#knownBar").style.width = `${100 * known / total}%`;
     query("#learningBar").style.width = `${100 * learning / total}%`;
-    const daysLeft = Math.ceil((total - known - learning) / 3);
-    query("#progressNote").textContent = `${learning} still learning. ` + (daysLeft ? `${daysLeft.toLocaleString()} days to go at three a day.` : "No new kanji left.");
+    const daysLeft = Math.ceil((total - known - learning) / settings.newPerDay);
+    query("#progressNote").textContent = `${learning} still learning. ` + (!daysLeft ? "No new kanji left." : Number.isFinite(daysLeft) ? `${daysLeft.toLocaleString()} ${daysLeft === 1 ? "day" : "days"} to go at ${settings.newPerDay} a day.` : "");
     const sessions2 = getSessions().slice(-5).reverse();
     query("#recentQuizzes").innerHTML = sessions2.length ? sessions2.map(sessionRow).join("") : '<p class="note">Your scores will show up here.</p>';
   }
@@ -18569,7 +18633,10 @@ footer {
       renderProgress();
     });
     query("#startLesson").addEventListener("click", studyLesson);
-    query("#startQuiz").addEventListener("click", () => startQuiz(kanjiToQuiz()));
+    query("#startQuiz").addEventListener("click", () => {
+      const { today, earlier } = kanjiToQuiz();
+      startQuiz([...today, ...earlier]);
+    });
     query("#resumeQuiz").addEventListener("click", resumeQuiz);
     for (const list of queryAll("#lessonCards, #recentKanji")) {
       list.addEventListener("click", (event) => {

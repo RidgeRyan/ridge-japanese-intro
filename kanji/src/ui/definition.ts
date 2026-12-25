@@ -30,13 +30,21 @@ function kanjiHtml(entry: DictionaryEntry): string {
   return tiles.length ? `<div class="wordKanji">${tiles.join('')}</div>` : '';
 }
 
-function entryHtml(entry: DictionaryEntry, asWritten: string): string {
+/** How the sentence writes the word, when that isn't the dictionary form, and what it means there. */
+function hereHtml(entry: DictionaryEntry, asWritten: string, meaning: string): string {
+  const parts = [
+    asWritten === entry.word ? '' : `<span class="jp" lang="ja">${escapeHtml(asWritten)}</span>`,
+    meaning ? `<b>${escapeHtml(meaning)}</b>` : '',
+  ].filter(Boolean);
+  return parts.length ? `<p class="here">Here: ${parts.join(', ')}</p>` : '';
+}
+
+function entryHtml(entry: DictionaryEntry, asWritten: string, meaning: string): string {
   const word = escapeHtml(entry.word);
   const headword = entry.reading ? `<ruby>${word}<rt>${escapeHtml(entry.reading)}</rt></ruby>` : word;
-  const forms = [
-    asWritten === entry.word ? '' : `Here: <span class="jp" lang="ja">${escapeHtml(asWritten)}</span>`,
-    entry.withKanji ? `Also written <span class="jp" lang="ja">${escapeHtml(entry.withKanji)}</span>` : '',
-  ].filter(Boolean);
+  const otherForm = entry.withKanji
+    ? `<p class="note">Also written <span class="jp" lang="ja">${escapeHtml(entry.withKanji)}</span></p>`
+    : '';
   let lastKind = '';
   const senses = entry.senses.map(({ kind, meanings, note }) => {
     const kindHtml = kind && kind !== lastKind ? `<span class="kind">${escapeHtml(kind)}</span>` : '';
@@ -45,7 +53,8 @@ function entryHtml(entry: DictionaryEntry, asWritten: string): string {
   });
   return (
     `<p class="headword jp" lang="ja">${headword}</p>` +
-    (forms.length ? `<p class="note">${forms.join(' · ')}</p>` : '') +
+    hereHtml(entry, asWritten, meaning) +
+    otherForm +
     `<ol${senses.length === 1 ? ' class="single"' : ''}>${senses.join('')}</ol>${kanjiHtml(entry)}`
   );
 }
@@ -97,7 +106,12 @@ async function openDefinition(word: HTMLElement): Promise<void> {
   // another word was tapped, or the card was closed, while the dictionary loaded
   if (openWord !== word) return;
   card.style.maxHeight = '';
-  content.innerHTML = entryHtml(dictionaryEntry(Number(word.dataset.entry)), word.dataset.written ?? '');
+  const entry = dictionaryEntry(Number(word.dataset.entry));
+  content.innerHTML = entryHtml(
+    entry,
+    word.dataset.written ?? '',
+    entry.meaningsHere[Number(word.dataset.meaning)] ?? '',
+  );
   card.scrollTop = 0;
   placeCard(true);
   card.focus({ preventScroll: true });

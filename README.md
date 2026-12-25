@@ -27,7 +27,7 @@ Your settings, scores and progress are saved in your browser's local storage and
 ## Kanji Check
 
 - **Three new kanji a day:** each with stroke order, readings, a trick to remember it, and example words and sentences for its different readings. Missed days don't pile up.
-- **Definitions:** tap any word in a sentence for its dictionary entry, with links to the pages of its kanji.
+- **Definitions:** tap any word in a sentence for its dictionary entry, with links to the pages of its kanji. A word with several meanings starts with the one it has in that sentence.
 - **A daily quiz on the last nine:** draw each kanji, then pick its meaning or type a reading. A kanji is known well after three quiz days in a row without a miss, and ones you haven't mastered keep coming back.
 - **Quizzes for each grade:** practise 10, 20, 40 or all of a school grade's kanji.
 - **Every jōyō kanji:** browse by grade, or search by kanji, meaning or reading.

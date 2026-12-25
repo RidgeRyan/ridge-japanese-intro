@@ -5,9 +5,13 @@ Needs `pip install sudachipy sudachidict_core` and the jamdict.db file from the 
 
 Usage: kanji/tools/make_dictionary.py path/to/jamdict.db kanji/data
 
-Adds "parts" to each sentence in kanji.json: start, length and dictionary entry of each word, over and over in
-one flat list. Writes dictionary.json: one [word, reading, written with kanji, senses] list per entry, where a
-sense is [kind of word, meanings, note].
+Adds "parts" to each sentence in kanji.json: start, length, dictionary entry and meaning here of each word, over and
+over in one flat list. Writes dictionary.json: one [word, reading, written with kanji, senses, meanings here] list per
+entry, where a sense is [kind of word, meanings, note]. The meaning here is a position in the entry's last list, or -1
+for a word with one meaning only.
+
+meanings.json, next to this script, has the meaning that each word with several meanings has in its sentence, under the
+sentence's clip and the word's position. Where that is [word, reading, meaning], the word is that other entry.
 """
 import collections
 import copy
@@ -24,6 +28,7 @@ report_path = sys.argv[3] if len(sys.argv) > 3 else None
 kanji_path = os.path.join(data_folder, 'kanji.json')
 kanji_infos = json.load(open(kanji_path, encoding='utf8'))
 database = sqlite3.connect(database_path)
+meanings_here = json.load(open(os.path.join(os.path.dirname(__file__), 'meanings.json'), encoding='utf8'))
 tokenizer = Dictionary().tokenizer()
 
 MOST_SENSES = 5
@@ -434,6 +439,10 @@ def find_expression(sentence, tokens, first):
             continue
         if run[0].kind[0] == '助詞' and run[0].surface in LEADING_PARTICLES and sentence.plain[run[0].start : last.end] != 'をもって':
             continue
+        # 助けて in 助けてくれる is the verb, not the cry for help
+        after = tokens[first + count] if first + count < len(tokens) else None
+        if last.kind[1] == '接続助詞' and last.surface in ('て', 'で') and after and after.kind[:2] == ('動詞', '非自立可能'):
+            continue
         start, end = run[0].start, last.end
         for base in dict.fromkeys([sentence.plain[start:end], sentence.plain[start : last.start] + last.base]):
             has_kanji = bool(HAS_KANJI.search(base))
@@ -601,6 +610,16 @@ def split(sentence, translation):
     return found
 
 
+def key_of_word(word, reading):
+    """The key of the entry with this spelling and reading, for a word that meanings.json takes for another one."""
+    candidates = by_kanji[word] if HAS_KANJI.search(word) else by_kana[to_hiragana(word)]
+    entries = [entry for entry in candidates if reading in kana_forms[entry]]
+    if not entries:
+        raise SystemExit(f'meanings.json has {word} {reading}, which is not in the dictionary')
+    entry = max(entries, key=lambda entry: (word in kanji_forms.get(entry, kana_forms[entry]), entry in common, -entry))
+    return ('word', entry, word, reading, '')
+
+
 def short_kinds(kinds):
     shown = []
     for name in kinds:
@@ -656,19 +675,36 @@ def written_entry(key):
 sentences = [sentence for info in kanji_infos for word in info['words'] for sentence in word.get('sentences', [])]
 print('splitting', len(sentences), 'sentences')
 covered = total = 0
+entry_meanings = collections.defaultdict(list)
+used_choices: set = set()
 for sentence in sentences:
     sentence['text'] = split_furigana(sentence['text'])
     marked = MarkedSentence(sentence['text'])
     parts = []
+    choices = meanings_here.get(sentence['clip'], {})
     for start, end, key in split(marked, sentence['english']):
-        parts += [start, end - start, entry_number(key)]
+        place = f'{start} {marked.plain[start:end]}'
+        meaning = choices.get(place)
+        if meaning:
+            used_choices.add((sentence['clip'], place))
+        if isinstance(meaning, list):
+            word, reading, meaning = meaning
+            key = key_of_word(word, reading)
+        number = entry_number(key)
+        meanings = entry_meanings[number]
+        if meaning and meaning not in meanings:
+            meanings.append(meaning)
+        parts += [start, end - start, number, meanings.index(meaning) if meaning else -1]
         covered += end - start
     total += sum(bool(IS_WORD.search(character)) for character in marked.plain)
     sentence['parts'] = parts
 
 if missing_fixed:
     raise SystemExit(f'no entry for {missing_fixed}')
-entries = [written_entry(key) for key in entry_numbers]
+unused = [f'{clip} {place}' for clip, choices in meanings_here.items() for place in choices if (clip, place) not in used_choices]
+if unused:
+    raise SystemExit(f'meanings.json has {len(unused)} words that the sentences do not have, such as {unused[:5]}')
+entries = [[*written_entry(key), entry_meanings[number]] for key, number in entry_numbers.items()]
 for path, items in ((kanji_path, kanji_infos), (os.path.join(data_folder, 'dictionary.json'), entries)):
     lines = [json.dumps(item, ensure_ascii=False, separators=(',', ':')) for item in items]
     with open(path, 'w', encoding='utf8') as output:
@@ -684,4 +720,4 @@ if report_path:
         print('\n== entries', file=report)
         for key, entry in sorted(zip(entry_numbers, entries), key=lambda pair: -sum(seen_as[pair[0]].values())):
             forms = ' '.join(form for form, _ in seen_as[key].most_common(5))
-            print(sum(seen_as[key].values()), key[1], json.dumps(entry, ensure_ascii=False)[:200], '|', forms, '|', examples[key], file=report)
+            print(sum(seen_as[key].values()), key[1], json.dumps(entry, ensure_ascii=False)[:200], '|', forms, '|', examples.get(key, ''), file=report)

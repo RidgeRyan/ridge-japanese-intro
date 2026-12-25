@@ -1254,10 +1254,36 @@ b.wrong {
   flex: 1;
   min-height: 180px;
   margin: 10px 0;
+  /* scrolls one page at a time, with the edges of the rows before and after in sight (see browse.ts) */
+  position: relative;
+  contain: size;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  /* browse.ts turns the pages for swipes */
+  touch-action: pan-x pinch-zoom;
+}
+.chartRow {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
   gap: 6px;
+  height: var(--row-height);
+}
+.chartRow + .chartRow {
+  margin-top: 6px;
+}
+.chartRow button {
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+.chartRow.isCut button {
+  opacity: 0.4;
+  transform: scale(0.88);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chartRow button {
+    transition: none;
+  }
 }
 #chart button {
   border: 1px solid var(--line);
@@ -1280,9 +1306,6 @@ b.wrong {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--ground);
-}
-#chart .note {
-  grid-column: 1 / -1;
 }
 #gradeQuiz {
   flex: none;
@@ -1325,6 +1348,11 @@ b.wrong {
 }
 .legend i:not(:first-child) {
   margin-left: 8px;
+}
+/* the pages of the grid are above and below each other */
+#pagePrevious,
+#pageNext {
+  rotate: 90deg;
 }
 #pageLabel {
   min-width: 6.6em;
@@ -2054,6 +2082,7 @@ footer {
       <ul>
         <li>On phones, there is space beside the lesson drawing grid, so you can scroll the page there without drawing.</li>
         <li>On phones, long screens are split into pages. Swipe up or down to go from one to the next.</li>
+        <li>The All kanji grid scrolls up and down, with the edges of the rows before and after in sight.</li>
         <li>Settings are grouped into frames by subject.</li>
         <li>New settings: how many new kanji to learn a day, and how many learned kanji the daily quiz adds.</li>
         <li>The daily quiz keeps to that number. Before, up to six older kanji could be added on top of the last nine.</li>
@@ -18347,9 +18376,13 @@ footer {
   }
 
   // kanji/src/ui/browse.ts
-  var CELL_SIZE = 62;
+  var COLUMN_WIDTH = 62;
+  var ROW_HEIGHT = 54;
+  var EDGE2 = 22;
   var grade = 1;
   var page = 0;
+  var rowsPerPage = 1;
+  var isGliding = false;
   var searchText = "";
   var replaceArmed = false;
   function matchesSearch(info, text) {
@@ -18362,24 +18395,53 @@ footer {
   function shownKanji() {
     return searchText ? allKanji.filter((info) => matchesSearch(info, searchText)) : allKanji.filter((info) => info.grade === grade);
   }
-  function renderChart() {
+  function chartRows() {
+    return queryAll("#chart .chartRow");
+  }
+  function pageCount() {
+    return Math.max(1, Math.ceil(chartRows().length / rowsPerPage));
+  }
+  function scrollTopOf(wantedPage) {
     const chart = query("#chart");
-    const columns = Math.max(4, Math.floor(chart.clientWidth / CELL_SIZE));
-    const rows = Math.max(3, Math.floor(chart.clientHeight / CELL_SIZE));
-    const list = shownKanji();
-    const perPage = columns * rows;
-    const pages2 = Math.max(1, Math.ceil(list.length / perPage));
-    page = Math.min(Math.max(0, page), pages2 - 1);
-    chart.style.setProperty("--columns", String(columns));
-    chart.style.setProperty("--rows", String(rows));
-    chart.innerHTML = list.slice(page * perPage, (page + 1) * perPage).map(
-      (info) => `<button type="button" class="jp ${statusOf(entries.get(info.kanji))}" data-kanji="${info.kanji}" title="${escapeHtml(info.meaning)}">${info.kanji}</button>`
-    ).join("");
-    if (!list.length)
-      chart.innerHTML = '<p class="note">Nothing matches. Try a kanji, an English meaning or a reading in kana.</p>';
+    const start2 = chartRows()[wantedPage * rowsPerPage]?.offsetTop ?? 0;
+    return Math.min(Math.max(0, start2 - EDGE2), chart.scrollHeight - chart.clientHeight);
+  }
+  function markRows() {
+    const { scrollTop, clientHeight } = query("#chart");
+    const rows = chartRows();
+    const areCut = rows.map(
+      (row) => row.offsetTop < scrollTop - 4 || row.offsetTop + row.offsetHeight > scrollTop + clientHeight + 4
+    );
+    rows.forEach((row, index) => row.classList.toggle("isCut", areCut[index]));
+  }
+  function labelPage() {
+    const pages2 = pageCount();
     query("#pageLabel").textContent = `Page ${page + 1} of ${pages2}`;
     query("#pagePrevious").disabled = page === 0;
     query("#pageNext").disabled = page === pages2 - 1;
+  }
+  function renderChart() {
+    const chart = query("#chart");
+    const list = shownKanji();
+    const columns = Math.max(4, Math.floor(chart.clientWidth / COLUMN_WIDTH));
+    const gap = 6;
+    const pageHeight = chart.clientHeight - 2 * EDGE2;
+    rowsPerPage = Math.max(2, Math.floor((pageHeight + gap) / ROW_HEIGHT));
+    chart.style.setProperty("--columns", String(columns));
+    chart.style.setProperty("--row-height", `${Math.floor((pageHeight + gap) / rowsPerPage) - gap}px`);
+    let html = "";
+    for (let start2 = 0; start2 < list.length; start2 += columns) {
+      const buttons = list.slice(start2, start2 + columns).map(
+        (info) => `<button type="button" class="jp ${statusOf(entries.get(info.kanji))}" data-kanji="${info.kanji}" title="${escapeHtml(info.meaning)}">${info.kanji}</button>`
+      );
+      html += `<div class="chartRow">${buttons.join("")}</div>`;
+    }
+    chart.innerHTML = html || '<p class="note">Nothing matches. Try a kanji, an English meaning or a reading in kana.</p>';
+    page = Math.min(page, pageCount() - 1);
+    isGliding = false;
+    chart.scrollTop = scrollTopOf(page);
+    markRows();
+    labelPage();
     for (const tab of queryAll("#gradeTabs button")) {
       tab.setAttribute("aria-pressed", String(!searchText && Number(tab.dataset.grade) === grade));
     }
@@ -18411,8 +18473,55 @@ footer {
     startQuiz(settings.gradeQuizSize ? kanjiList.slice(0, settings.gradeQuizSize) : kanjiList, grade);
   }
   function turnPage(offset) {
-    page += offset;
-    renderChart();
+    const wanted = Math.min(Math.max(0, page + offset), pageCount() - 1);
+    page = wanted;
+    isGliding = true;
+    query("#chart").scrollTo({ top: scrollTopOf(page), behavior: prefersReducedMotion() ? "instant" : "smooth" });
+    labelPage();
+  }
+  function followScroll2() {
+    const { scrollTop } = query("#chart");
+    let nearest = 0;
+    for (let other = 1; other < pageCount(); other++) {
+      if (Math.abs(scrollTopOf(other) - scrollTop) < Math.abs(scrollTopOf(nearest) - scrollTop)) nearest = other;
+    }
+    if (nearest === page) return;
+    page = nearest;
+    labelPage();
+  }
+  function initSwipes() {
+    const chart = query("#chart");
+    let swipe2 = null;
+    let isVertical = false;
+    chart.addEventListener(
+      "touchstart",
+      (event) => {
+        const { clientX, clientY } = event.touches[0];
+        swipe2 = event.touches.length > 1 ? null : { startX: clientX, startY: clientY, startScroll: chart.scrollTop, startPage: page };
+        isVertical = false;
+      },
+      { passive: true }
+    );
+    chart.addEventListener(
+      "touchmove",
+      (event) => {
+        if (!swipe2) return;
+        const moved = swipe2.startY - event.touches[0].clientY;
+        isVertical || (isVertical = Math.abs(moved) > Math.max(8, Math.abs(event.touches[0].clientX - swipe2.startX)));
+        if (isVertical) chart.scrollTo({ top: swipe2.startScroll + moved, behavior: "instant" });
+      },
+      { passive: true }
+    );
+    const endSwipe2 = (event) => {
+      if (!swipe2 || !isVertical) return;
+      const moved = swipe2.startY - event.changedTouches[0].clientY;
+      const isTurn = event.type === "touchend" && Math.abs(moved) >= SWIPE;
+      page = swipe2.startPage;
+      swipe2 = null;
+      turnPage(isTurn ? Math.sign(moved) : 0);
+    };
+    chart.addEventListener("touchend", endSwipe2);
+    chart.addEventListener("touchcancel", endSwipe2);
   }
   function markHiddenGrades() {
     const row = query("#gradeTabs");
@@ -18495,9 +18604,28 @@ footer {
     query("#pagePrevious").addEventListener("click", () => turnPage(-1));
     query("#pageNext").addEventListener("click", () => turnPage(1));
     query("#chart").addEventListener("click", (event) => {
-      const kanji = event.target.closest("[data-kanji]")?.dataset.kanji;
-      if (kanji) studyKanji(kanji, "browse");
+      const button = event.target.closest("[data-kanji]");
+      if (!button) return;
+      const row = button.parentElement;
+      const rowPage = Math.floor(chartRows().indexOf(row) / rowsPerPage);
+      if (row.classList.contains("isCut") && rowPage !== page) turnPage(rowPage - page);
+      else studyKanji(button.dataset.kanji, "browse");
     });
+    initSwipes();
+    let scrollTimer = 0;
+    query("#chart").addEventListener(
+      "scroll",
+      () => {
+        markRows();
+        if (!isGliding) followScroll2();
+        clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(() => {
+          isGliding = false;
+          followScroll2();
+        }, 120);
+      },
+      { passive: true }
+    );
     let wheelLockedUntil = 0;
     let wheelDistance = 0;
     query("#chart").addEventListener(
@@ -18514,18 +18642,12 @@ footer {
       },
       { passive: false }
     );
-    let touchStartX = 0;
-    query("#chart").addEventListener("touchstart", (event) => touchStartX = event.touches[0].clientX, {
-      passive: true
-    });
-    query("#chart").addEventListener("touchend", (event) => {
-      const distance2 = event.changedTouches[0].clientX - touchStartX;
-      if (Math.abs(distance2) > 50) turnPage(distance2 < 0 ? 1 : -1);
-    });
     addEventListener("keydown", (event) => {
       if (getView() !== "browse" || document.activeElement?.tagName === "INPUT") return;
-      if (event.key === "ArrowLeft") turnPage(-1);
-      if (event.key === "ArrowRight") turnPage(1);
+      const isBack = event.key === "ArrowUp" || event.key === "ArrowLeft";
+      if (!isBack && event.key !== "ArrowDown" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      turnPage(isBack ? -1 : 1);
     });
     query("nav [data-tab=browse]").addEventListener("click", () => show("browse"));
   }

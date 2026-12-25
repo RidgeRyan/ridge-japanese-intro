@@ -7,13 +7,21 @@ import { questionCount, shuffle } from '../quiz';
 import { statusOf } from '../schedule';
 import { changeSettings, settings } from '../store';
 import type { KanjiInfo } from '../types';
+import { SWIPE } from '../pages';
 import { getView, onShow, show } from '../view';
 import { liveQuiz, startQuiz } from './quiz';
 import { studyKanji } from './study';
 
-const CELL_SIZE = 62;
+/** smallest width of a column and height of a row, with the gap after it, in pixels */
+const COLUMN_WIDTH = 62;
+const ROW_HEIGHT = 54;
+/** how much shows of the rows above and below the page, with the gap between them, in pixels */
+const EDGE = 22;
 let grade = 1;
 let page = 0;
+let rowsPerPage = 1;
+/** set while a button or key scrolls the chart, so that the pages it passes don't count as the open one */
+let isGliding = false;
 let searchText = '';
 /** set after the first tap on Start while another quiz is unfinished */
 let replaceArmed = false;
@@ -32,28 +40,67 @@ function shownKanji(): KanjiInfo[] {
     : allKanji.filter((info) => info.grade === grade);
 }
 
-function renderChart(): void {
+function chartRows(): HTMLElement[] {
+  return queryAll('#chart .chartRow');
+}
+
+function pageCount(): number {
+  return Math.max(1, Math.ceil(chartRows().length / rowsPerPage));
+}
+
+/** Where the chart is scrolled to for a page. The first and last page have no edge to show on one side. */
+function scrollTopOf(wantedPage: number): number {
   const chart = query('#chart');
-  const columns = Math.max(4, Math.floor(chart.clientWidth / CELL_SIZE));
-  const rows = Math.max(3, Math.floor(chart.clientHeight / CELL_SIZE));
-  const list = shownKanji();
-  const perPage = columns * rows;
-  const pages = Math.max(1, Math.ceil(list.length / perPage));
-  page = Math.min(Math.max(0, page), pages - 1);
-  chart.style.setProperty('--columns', String(columns));
-  chart.style.setProperty('--rows', String(rows));
-  chart.innerHTML = list
-    .slice(page * perPage, (page + 1) * perPage)
-    .map(
-      (info) =>
-        `<button type="button" class="jp ${statusOf(entries.get(info.kanji))}" data-kanji="${info.kanji}" title="${escapeHtml(info.meaning)}">${info.kanji}</button>`,
-    )
-    .join('');
-  if (!list.length)
-    chart.innerHTML = '<p class="note">Nothing matches. Try a kanji, an English meaning or a reading in kana.</p>';
+  const start = chartRows()[wantedPage * rowsPerPage]?.offsetTop ?? 0;
+  return Math.min(Math.max(0, start - EDGE), chart.scrollHeight - chart.clientHeight);
+}
+
+/** Bring the rows that are in full view forward, and let the ones cut by an edge fade back. */
+function markRows(): void {
+  const { scrollTop, clientHeight } = query('#chart');
+  const rows = chartRows();
+  // measure everything first, so that the browser lays the page out only once
+  const areCut = rows.map(
+    (row) => row.offsetTop < scrollTop - 4 || row.offsetTop + row.offsetHeight > scrollTop + clientHeight + 4,
+  );
+  rows.forEach((row, index) => row.classList.toggle('isCut', areCut[index]));
+}
+
+function labelPage(): void {
+  const pages = pageCount();
   query('#pageLabel').textContent = `Page ${page + 1} of ${pages}`;
   query<HTMLButtonElement>('#pagePrevious').disabled = page === 0;
   query<HTMLButtonElement>('#pageNext').disabled = page === pages - 1;
+}
+
+/** Draw the chart again. It stays on the open page if there still is one. */
+function renderChart(): void {
+  const chart = query('#chart');
+  const list = shownKanji();
+  const columns = Math.max(4, Math.floor(chart.clientWidth / COLUMN_WIDTH));
+  const gap = 6;
+  // the edges include the gap to the page
+  const pageHeight = chart.clientHeight - 2 * EDGE;
+  rowsPerPage = Math.max(2, Math.floor((pageHeight + gap) / ROW_HEIGHT));
+  chart.style.setProperty('--columns', String(columns));
+  chart.style.setProperty('--row-height', `${Math.floor((pageHeight + gap) / rowsPerPage) - gap}px`);
+  let html = '';
+  for (let start = 0; start < list.length; start += columns) {
+    const buttons = list
+      .slice(start, start + columns)
+      .map(
+        (info) =>
+          `<button type="button" class="jp ${statusOf(entries.get(info.kanji))}" data-kanji="${info.kanji}" title="${escapeHtml(info.meaning)}">${info.kanji}</button>`,
+      );
+    html += `<div class="chartRow">${buttons.join('')}</div>`;
+  }
+  chart.innerHTML =
+    html || '<p class="note">Nothing matches. Try a kanji, an English meaning or a reading in kana.</p>';
+  page = Math.min(page, pageCount() - 1);
+  isGliding = false;
+  chart.scrollTop = scrollTopOf(page);
+  markRows();
+  labelPage();
   for (const tab of queryAll('#gradeTabs button')) {
     tab.setAttribute('aria-pressed', String(!searchText && Number(tab.dataset.grade) === grade));
   }
@@ -90,9 +137,64 @@ function startGradeQuiz(): void {
   startQuiz(settings.gradeQuizSize ? kanjiList.slice(0, settings.gradeQuizSize) : kanjiList, grade);
 }
 
+/** Scroll to another page, or with 0 back to the open one. */
 function turnPage(offset: number): void {
-  page += offset;
-  renderChart();
+  const wanted = Math.min(Math.max(0, page + offset), pageCount() - 1);
+  page = wanted;
+  isGliding = true;
+  query('#chart').scrollTo({ top: scrollTopOf(page), behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+  labelPage();
+}
+
+/** After a swipe, the open page is the one nearest to where the chart stopped. */
+function followScroll(): void {
+  const { scrollTop } = query('#chart');
+  let nearest = 0;
+  for (let other = 1; other < pageCount(); other++) {
+    if (Math.abs(scrollTopOf(other) - scrollTop) < Math.abs(scrollTopOf(nearest) - scrollTop)) nearest = other;
+  }
+  if (nearest === page) return;
+  page = nearest;
+  labelPage();
+}
+
+/** The chart follows the finger, and a swipe up or down turns one page, like the frames of the other screens. */
+function initSwipes(): void {
+  const chart = query('#chart');
+  let swipe: { startX: number; startY: number; startScroll: number; startPage: number } | null = null;
+  let isVertical = false;
+  chart.addEventListener(
+    'touchstart',
+    (event) => {
+      const { clientX, clientY } = event.touches[0];
+      swipe =
+        event.touches.length > 1
+          ? null
+          : { startX: clientX, startY: clientY, startScroll: chart.scrollTop, startPage: page };
+      isVertical = false;
+    },
+    { passive: true },
+  );
+  chart.addEventListener(
+    'touchmove',
+    (event) => {
+      if (!swipe) return;
+      const moved = swipe.startY - event.touches[0].clientY;
+      isVertical ||= Math.abs(moved) > Math.max(8, Math.abs(event.touches[0].clientX - swipe.startX));
+      if (isVertical) chart.scrollTo({ top: swipe.startScroll + moved, behavior: 'instant' });
+    },
+    { passive: true },
+  );
+  const endSwipe = (event: TouchEvent) => {
+    if (!swipe || !isVertical) return;
+    const moved = swipe.startY - event.changedTouches[0].clientY;
+    const isTurn = event.type === 'touchend' && Math.abs(moved) >= SWIPE;
+    page = swipe.startPage;
+    swipe = null;
+    turnPage(isTurn ? Math.sign(moved) : 0);
+  };
+  chart.addEventListener('touchend', endSwipe);
+  chart.addEventListener('touchcancel', endSwipe);
 }
 
 /** Fade the sides of the grade row that have more grades to scroll to. */
@@ -195,9 +297,29 @@ export function initBrowse(): void {
   query('#pagePrevious').addEventListener('click', () => turnPage(-1));
   query('#pageNext').addEventListener('click', () => turnPage(1));
   query('#chart').addEventListener('click', (event) => {
-    const kanji = (event.target as Element).closest<HTMLElement>('[data-kanji]')?.dataset.kanji;
-    if (kanji) studyKanji(kanji, 'browse');
+    const button = (event.target as Element).closest<HTMLElement>('[data-kanji]');
+    if (!button) return;
+    // a tap on the edge of another page goes there
+    const row = button.parentElement!;
+    const rowPage = Math.floor(chartRows().indexOf(row) / rowsPerPage);
+    if (row.classList.contains('isCut') && rowPage !== page) turnPage(rowPage - page);
+    else studyKanji(button.dataset.kanji!, 'browse');
   });
+  initSwipes();
+  let scrollTimer = 0;
+  query('#chart').addEventListener(
+    'scroll',
+    () => {
+      markRows();
+      if (!isGliding) followScroll();
+      clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        isGliding = false;
+        followScroll();
+      }, 120);
+    },
+    { passive: true },
+  );
 
   // the mouse wheel flips whole pages
   let wheelLockedUntil = 0;
@@ -216,19 +338,12 @@ export function initBrowse(): void {
     },
     { passive: false },
   );
-  // swiping sideways flips pages on touch screens
-  let touchStartX = 0;
-  query('#chart').addEventListener('touchstart', (event) => (touchStartX = event.touches[0].clientX), {
-    passive: true,
-  });
-  query('#chart').addEventListener('touchend', (event) => {
-    const distance = event.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(distance) > 50) turnPage(distance < 0 ? 1 : -1);
-  });
   addEventListener('keydown', (event) => {
     if (getView() !== 'browse' || document.activeElement?.tagName === 'INPUT') return;
-    if (event.key === 'ArrowLeft') turnPage(-1);
-    if (event.key === 'ArrowRight') turnPage(1);
+    const isBack = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
+    if (!isBack && event.key !== 'ArrowDown' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    turnPage(isBack ? -1 : 1);
   });
   query('nav [data-tab=browse]').addEventListener('click', () => show('browse'));
 }

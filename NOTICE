@@ -23,6 +23,19 @@ and are used in conformance with the Group's licence.
 Changes: a selection of words for each kanji, with shortened meanings. This
 derived data is shared under the same license.
 
+Definitions
+-----------
+kanji/data/dictionary.json (also bundled into kanji/index.html) holds entries
+from JMdict and JMnedict, taken from the jamdict-data 1.5 package. Both files
+are the property of the Electronic Dictionary Research and Development Group
+(https://www.edrdg.org/) and are used in conformance with the Group's licence
+(https://www.edrdg.org/edrdg/licence.html), Creative Commons
+Attribution-Share Alike 4.0.
+Changes: only the words in the example sentences, with fewer senses and
+meanings, shortened labels, and a few entries added by hand (EXTRA_ENTRIES in
+kanji/tools/make_dictionary.py). This derived data is shared under the same
+license.
+
 Sentences
 ---------
 Most example sentences and translations in those two files come from Tatoeba
@@ -30,7 +43,8 @@ Most example sentences and translations in those two files come from Tatoeba
 (https://creativecommons.org/licenses/by/2.0/fr/). The "source" number in
 words.json is the Tatoeba sentence number, so each author can be found at
 https://tatoeba.org/sentences/show/NUMBER.
-Changes: furigana and markers for the practised word were added.
+Changes: furigana, markers for the practised word and word boundaries were
+added.
 
 Fonts
 -----

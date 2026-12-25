@@ -556,6 +556,11 @@ main > section,
   font-size: 11px;
   white-space: nowrap;
 }
+@media (min-width: 761px) {
+  #lessonCards:not(:has(> :nth-child(6))) .jp {
+    font-size: clamp(56px, 6vw, 72px);
+  }
+}
 .card:hover,
 .tiles button:hover {
   border-color: var(--accent);
@@ -563,7 +568,7 @@ main > section,
 .tiles {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 #recentKanji {
   margin-top: 12px;
@@ -1832,7 +1837,7 @@ footer {
 }
 @media (max-width: 760px) {
   /* keeps the row of numbers on one line */
-  :is([name='newPerDay'], [name='learnedPerQuiz']) + label {
+  :is([name='newKanjiPerDay'], [name='earlierPerQuiz']) + label {
     padding-inline: 12px;
   }
 }

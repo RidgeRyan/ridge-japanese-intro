@@ -19,7 +19,7 @@ export function shuffle<Item>(items: Item[]): Item[] {
 /** The kanji of the daily quiz: today's new ones, and as many from earlier days as the settings say. */
 export function kanjiToQuiz(): { today: string[]; earlier: string[] } {
   const day = dayNumber();
-  return { today: learnedOn(entries, day), earlier: learnedEarlier(entries, day, settings.learnedPerQuiz) };
+  return { today: learnedOn(entries, day), earlier: learnedEarlier(entries, day, settings.earlierPerQuiz) };
 }
 
 /** Rotate through a kanji's words by day, skipping words that show other kanji from the quiz when possible. */

@@ -9,7 +9,7 @@ const PHONE = matchMedia('(max-width: 760px)');
 /** how much shows of the page before and the page after, with the gap between the frames, in pixels */
 const EDGE = 40;
 /** a swipe turns the page once the finger has moved this far, in pixels */
-const SWIPE = 40;
+export const SWIPE = 40;
 /** space kept free below the last page, in pixels */
 const GAP = 12;
 

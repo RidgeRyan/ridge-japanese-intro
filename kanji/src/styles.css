@@ -1217,10 +1217,36 @@ b.wrong {
   flex: 1;
   min-height: 180px;
   margin: 10px 0;
+  /* scrolls one page at a time, with the edges of the rows before and after in sight (see browse.ts) */
+  position: relative;
+  contain: size;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  /* browse.ts turns the pages for swipes */
+  touch-action: pan-x pinch-zoom;
+}
+.chartRow {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
   gap: 6px;
+  height: var(--row-height);
+}
+.chartRow + .chartRow {
+  margin-top: 6px;
+}
+.chartRow button {
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+.chartRow.isCut button {
+  opacity: 0.4;
+  transform: scale(0.88);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chartRow button {
+    transition: none;
+  }
 }
 #chart button {
   border: 1px solid var(--line);
@@ -1243,9 +1269,6 @@ b.wrong {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--ground);
-}
-#chart .note {
-  grid-column: 1 / -1;
 }
 #gradeQuiz {
   flex: none;
@@ -1288,6 +1311,11 @@ b.wrong {
 }
 .legend i:not(:first-child) {
   margin-left: 8px;
+}
+/* the pages of the grid are above and below each other */
+#pagePrevious,
+#pageNext {
+  rotate: 90deg;
 }
 #pageLabel {
   min-width: 6.6em;

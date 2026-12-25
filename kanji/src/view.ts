@@ -1,5 +1,5 @@
 import { query, queryAll } from './dom';
-import { clearPages, layoutPages, openPages } from './pages';
+import { layoutPages, openPages } from './pages';
 import { stopSpeaking } from './speech';
 
 export type View = 'today' | 'study' | 'quiz' | 'results' | 'browse' | 'settings' | 'updates';
@@ -41,7 +41,6 @@ export function refresh(): void {
 
 export function show(view: View, tab: string = TAB_OF[view], startPage = 0): void {
   stopSpeaking();
-  clearPages();
   currentView = view;
   if (TAB_OF[view] === 'today') todayView = view;
   document.body.dataset.view = view;

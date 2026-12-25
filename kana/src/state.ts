@@ -1,5 +1,5 @@
 import { query } from './dom';
-import { clearPages, openPages } from './pages';
+import { openPages } from './pages';
 import type { State, View } from './types';
 
 /** All app state that changes while it runs. */
@@ -28,7 +28,6 @@ export function onShow(view: View, render: () => void): void {
 
 export function show(view: View): void {
   state.view = view;
-  clearPages();
   // these classes switch the fixed-height layouts in styles.css
   document.body.classList.toggle('fit', view === 'quiz');
   document.body.classList.toggle('menu', view === 'setup');

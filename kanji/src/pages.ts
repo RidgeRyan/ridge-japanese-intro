@@ -1,37 +1,62 @@
 /**
- * On phones, splits a screen that is too long into pages, with a bar at the bottom to turn them.
+ * On phones, a screen that is too long is scrolled one page at a time: a swipe up or down settles on the next group of
+ * frames that fits, and the edges of the frames before and after it stay in sight.
  * Kept identical in Ridge's Kana Check and Ridge's Kanji Check.
  */
-import { query, queryAll } from './dom';
+import { prefersReducedMotion, query, queryAll } from './dom';
 
 const PHONE = matchMedia('(max-width: 760px)');
-/** space kept free above the bars at the bottom, in pixels */
+/** how much shows of the page before and the page after, with the gap between the frames, in pixels */
+const EDGE = 40;
+/** a swipe turns the page once the finger has moved this far, in pixels */
+const SWIPE = 40;
+/** space kept free below the last page, in pixels */
 const GAP = 12;
-/** shortest sideways swipe that turns the page, in pixels */
-const SWIPE_DISTANCE = 60;
-/** a swipe that starts this close to the edge is the phone's own back gesture */
-const SCREEN_EDGE = 24;
 
-/** page selector → selector of the parts that must not be cut in two */
+interface Page {
+  parts: HTMLElement[];
+  /** where the top of the page is: that of its first part, or of the whole frame that starts there */
+  scrollTop: number;
+  /** how far down the page goes: more than scrollTop if one part is taller than the screen */
+  scrollEnd: number;
+}
+
+interface Swipe {
+  startX: number;
+  startY: number;
+  startScroll: number;
+  startPage: number;
+  /** up or down, rather than a tap or a sideways movement */
+  isVertical: boolean;
+}
+
+/** screen → selector of the parts that must not be cut in two */
 const partSelectors = new Map<HTMLElement, string>();
 
 let section: HTMLElement | null = null;
-let pages: HTMLElement[][] = [];
+let pages: Page[] = [];
 let currentPage = 0;
+let swipe: Swipe | null = null;
+let lastSwipeEnd = -Infinity;
 
-const bar = document.createElement('div');
-bar.id = 'pageBar';
-bar.setAttribute('role', 'navigation');
-bar.setAttribute('aria-label', 'Pages');
-bar.hidden = true;
-bar.innerHTML =
-  '<button type="button" aria-label="Previous page">‹</button><p aria-live="polite"><b></b><span></span></p>' +
-  '<button type="button" aria-label="Next page">›</button>';
-const [previousButton, nextButton] = queryAll<HTMLButtonElement>('button', bar);
+/** one dot for each page, beside the content */
+const dots = document.createElement('div');
+dots.id = 'pageDots';
+dots.setAttribute('aria-hidden', 'true');
 
-function allParts(): HTMLElement[] {
-  if (!section) return [];
-  return queryAll(partSelectors.get(section)!, section).filter((part) => !part.hidden);
+/** Distance from the top of the document. Unlike getBoundingClientRect, this ignores transforms and scrolling. */
+function topOf(element: HTMLElement): number {
+  let top = 0;
+  for (let box: HTMLElement | null = element; box; box = box.offsetParent as HTMLElement | null) top += box.offsetTop;
+  return top;
+}
+
+function bottomOf(element: HTMLElement): number {
+  return topOf(element) + element.offsetHeight;
+}
+
+function heightOf(selector: string, root: ParentNode = document): number {
+  return query(selector, root)?.offsetHeight ?? 0;
 }
 
 /** The frame around a part, such as one day of the change log. */
@@ -40,74 +65,70 @@ function frameOf(part: HTMLElement): HTMLElement | null {
   return frame === section ? null : frame;
 }
 
-/** Show only these parts, and hide the frames left empty. */
-function showParts(shown: HTMLElement[]): void {
-  const parts = allParts();
-  const wrappers = new Set<HTMLElement>();
+function splitIntoPages(parts: HTMLElement[]): Page[] {
+  const pageTop = heightOf('header') + heightOf('[data-page-head]', section!) + EDGE;
+  const windowHeight = document.documentElement.clientHeight;
+  const bottomBars = heightOf('footer') + heightOf('[data-bottom-bar]', section!);
+
+  const startPage = (part: HTMLElement): Page => {
+    const frame = frameOf(part);
+    const start = frame && parts.find((other) => frame.contains(other)) === part ? frame : part;
+    const scrollTop = Math.max(0, topOf(start) - pageTop);
+    return { parts: [], scrollTop, scrollEnd: scrollTop };
+  };
+  const fits = (page: Page, last: HTMLElement): boolean => {
+    const isLast = last === parts[parts.length - 1];
+    const bottom = Math.max(...[...page.parts, last].map(bottomOf), bottomOf(frameOf(last) ?? last) * Number(isLast));
+    return bottom <= page.scrollTop + windowHeight - bottomBars - (isLast ? GAP : EDGE);
+  };
+
+  const split = [startPage(parts[0])];
   for (const part of parts) {
-    part.classList.toggle('offPage', !shown.includes(part));
-    for (let parent = part.parentElement!; parent !== section; parent = parent.parentElement!) wrappers.add(parent);
-  }
-  for (const wrapper of wrappers) {
-    const isEmpty = !shown.some((part) => wrapper.contains(part));
-    wrapper.classList.toggle('offPage', isEmpty && !('keepOnPages' in wrapper.dataset));
-  }
-}
-
-/** Whether these parts end above the bars at the bottom without scrolling. */
-function fits(parts: HTMLElement[]): boolean {
-  showParts(parts);
-  const last = parts[parts.length - 1];
-  const bottomBars = [query('footer'), bar, ...queryAll('[data-bottom-bar]', section!)];
-  const barsHeight = bottomBars.reduce((sum, element) => sum + element.offsetHeight, 0);
-  const bottom = Math.max(...parts.map((part) => part.getBoundingClientRect().bottom), endOfFrame(last));
-  return bottom + scrollY <= document.documentElement.clientHeight - barsHeight - GAP;
-}
-
-function endOfFrame(part: HTMLElement): number {
-  return frameOf(part)?.getBoundingClientRect().bottom ?? 0;
-}
-
-function splitIntoPages(parts: HTMLElement[]): HTMLElement[][] {
-  const frames: HTMLElement[][] = [];
-  for (const part of parts) {
-    const group = frames[frames.length - 1];
-    if (group && frameOf(part) && frameOf(group[0]) === frameOf(part)) group.push(part);
-    else frames.push([part]);
-  }
-  const split: HTMLElement[][] = [[]];
-  const page = () => split[split.length - 1];
-  for (const group of frames) {
-    // a frame that would be cut starts on a new page if that keeps it whole
-    if (page().length && !fits([...page(), ...group]) && fits(group)) split.push([]);
-    for (const part of group) {
-      if (page().length && !fits([...page(), part])) split.push([]);
-      page().push(part);
+    let page = split[split.length - 1];
+    const frame = frameOf(part);
+    const isFrameStart = !frame || !page.parts.length || frameOf(page.parts[page.parts.length - 1]) !== frame;
+    const frameEnd = frame && isFrameStart ? parts.filter((other) => frame.contains(other)).pop()! : part;
+    // a frame that would be cut starts a page if that keeps it whole
+    const isCut = !fits(page, frameEnd) && (frameEnd === part || fits(startPage(part), frameEnd));
+    if (page.parts.length && (isCut || !fits(page, part))) {
+      page = startPage(part);
+      split.push(page);
     }
+    page.parts.push(part);
   }
+
+  for (const page of split) {
+    const bottom = Math.max(...page.parts.map(bottomOf));
+    page.scrollEnd = Math.max(page.scrollTop, bottom + GAP + bottomBars - windowHeight);
+  }
+
+  // the last page needs room below it to reach the same place as the others
+  const last = split[split.length - 1];
+  const main = query('main');
+  const spare = last.scrollTop + windowHeight - (bottomOf(main) - parseFloat(getComputedStyle(main).paddingBottom));
+  document.documentElement.style.setProperty('--page-end', `${Math.max(spare, bottomBars + GAP)}px`);
   return split;
 }
 
-function titleOf(part: HTMLElement): string {
-  const titled = part.closest<HTMLElement>('[data-page-title]');
-  if (titled) return titled.dataset.pageTitle!;
-  return (frameOf(part) ?? part).querySelector('h2, h3')?.textContent ?? '';
+/** Bring the frames of the current page forward, and let the others fade back. */
+function markPage(): void {
+  const { parts: shown } = pages[currentPage];
+  for (const [index, { parts }] of pages.entries()) {
+    for (const part of parts) {
+      const frame = frameOf(part);
+      const isFrameShown = !!frame && shown.some((other) => frame.contains(other));
+      for (const element of [part, frame]) element?.classList.toggle('isAbove', index < currentPage);
+      frame?.classList.toggle('isAway', !isFrameShown);
+      part.classList.toggle('isAway', (!frame || isFrameShown) && !shown.includes(part));
+    }
+  }
+  [...dots.children].forEach((dot, index) => dot.classList.toggle('isOn', index === currentPage));
 }
 
-function renderPage(): void {
-  const parts = pages[currentPage];
-  showParts(parts);
-  query('b', bar).textContent = titleOf(parts[0]);
-  query('span', bar).textContent = `${currentPage + 1} of ${pages.length}`;
-  previousButton.disabled = currentPage === 0;
-  nextButton.disabled = currentPage === pages.length - 1;
-}
-
-/** Take the pages apart, before a screen is drawn again or left. */
-export function clearPages(): void {
-  for (const element of queryAll('.offPage')) element.classList.remove('offPage');
-  document.body.classList.remove('isPaged');
-  bar.hidden = true;
+/** Go back to ordinary scrolling, before a screen is drawn again or left. */
+function clearPages(): void {
+  for (const element of queryAll('.isAway, .isAbove')) element.classList.remove('isAway', 'isAbove');
+  document.documentElement.classList.remove('isPaged');
   pages = [];
 }
 
@@ -115,13 +136,18 @@ export function clearPages(): void {
 export function layoutPages(): void {
   clearPages();
   if (!section || !PHONE.matches) return;
-  const parts = allParts();
-  if (parts.length < 2 || fits(parts)) return;
-  bar.hidden = false;
-  document.body.classList.add('isPaged');
+  const parts = queryAll(partSelectors.get(section)!, section).filter((part) => !part.hidden);
+  if (!parts.length) return;
+  document.documentElement.classList.add('isPaged');
   pages = splitIntoPages(parts);
+  if (pages.length < 2) {
+    clearPages();
+    return;
+  }
+  dots.innerHTML = '<i></i>'.repeat(pages.length);
   currentPage = Math.min(currentPage, pages.length - 1);
-  renderPage();
+  markPage();
+  scrollTo({ top: pages[currentPage].scrollTop, behavior: 'instant' });
 }
 
 /** Start paging a screen that was just opened. */
@@ -132,60 +158,108 @@ export function openPages(opened: HTMLElement, startPage = 0): void {
 }
 
 export function pageNumber(): number {
-  return currentPage;
+  return pages.length ? currentPage : 0;
 }
 
-function turnTo(page: number): void {
-  if (page < 0 || page >= pages.length || page === currentPage) return;
-  currentPage = page;
-  renderPage();
-  scrollTo({ top: 0, behavior: 'instant' });
-  document.dispatchEvent(new Event('pageturn'));
+function glideTo(scrollTop: number): void {
+  scrollTo({ top: scrollTop, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
 }
 
-/** Turn to the page with an element. Returns false when the screen has no pages, so the caller can scroll instead. */
+/** Move to the page with an element. Returns false when the screen has no pages, so the caller can scroll instead. */
 export function revealOnPage(element: HTMLElement): boolean {
-  const page = pages.findIndex((parts) => parts.some((part) => part.contains(element) || element.contains(part)));
-  if (page < 0) return false;
-  turnTo(page);
+  const page = pages.find(({ parts }) => parts.some((part) => part.contains(element) || element.contains(part)));
+  if (!page) return false;
+  glideTo(page.scrollTop);
   return true;
 }
 
-function listenForSwipes(): void {
-  let start: Touch | null = null;
-  const main = query('main');
-  main.addEventListener(
-    'touchstart',
-    (event) => {
-      const touch = event.touches[0];
-      const isElsewhere = (event.target as Element).closest('.pad, input, select, [data-no-swipe]');
-      const isAtEdge = touch.clientX < SCREEN_EDGE || touch.clientX > innerWidth - SCREEN_EDGE;
-      start = event.touches.length === 1 && !isElsewhere && !isAtEdge ? touch : null;
-    },
-    { passive: true },
-  );
-  main.addEventListener(
-    'touchend',
-    (event) => {
-      if (!start) return;
-      const end = event.changedTouches[0];
-      const across = end.clientX - start.clientX;
-      const down = end.clientY - start.clientY;
-      start = null;
-      if (Math.abs(across) < SWIPE_DISTANCE || Math.abs(across) < 2 * Math.abs(down)) return;
-      turnTo(currentPage + (across < 0 ? 1 : -1));
-    },
-    { passive: true },
-  );
+/** Mark the page nearest to where the reader has scrolled. */
+function followScroll(): void {
+  if (!pages.length) return;
+  const distances = pages.map((page) => Math.max(page.scrollTop - scrollY, scrollY - page.scrollEnd, 0));
+  const nearest = distances.indexOf(Math.min(...distances));
+  if (nearest === currentPage) return;
+  currentPage = nearest;
+  markPage();
+}
+
+/** Whether something under the finger uses the movement itself: a drawing pad, a slider or a list that scrolls. */
+function takesTouch(target: Element): boolean {
+  if (target.closest('.pad, input[type="range"]')) return true;
+  for (let box: Element | null = target; box && box !== document.body; box = box.parentElement) {
+    const { overflowY } = getComputedStyle(box);
+    if (box.scrollHeight > box.clientHeight + 1 && (overflowY === 'auto' || overflowY === 'scroll')) return true;
+  }
+  return false;
+}
+
+function startSwipe(event: TouchEvent): void {
+  swipe = null;
+  if (!pages.length || event.touches.length > 1 || takesTouch(event.target as Element)) return;
+  const { clientX, clientY } = event.touches[0];
+  swipe = { startX: clientX, startY: clientY, startScroll: scrollY, startPage: currentPage, isVertical: false };
+}
+
+/** The screen follows the finger. */
+function moveSwipe(event: TouchEvent): void {
+  if (!swipe) return;
+  const { clientX, clientY } = event.touches[0];
+  const across = Math.abs(clientX - swipe.startX);
+  const along = Math.abs(clientY - swipe.startY);
+  if (!swipe.isVertical) {
+    if (Math.max(across, along) < 8) return;
+    if (across > along) {
+      swipe = null;
+      return;
+    }
+    swipe.isVertical = true;
+  }
+  scrollTo({ top: swipe.startScroll + swipe.startY - clientY, behavior: 'instant' });
+}
+
+/** Let go: carry on to the next page in that direction, or back if the finger hardly moved. */
+function endSwipe(event: TouchEvent): void {
+  if (!swipe?.isVertical || !pages.length) return;
+  const { startY, startScroll, startPage } = swipe;
+  swipe = null;
+  lastSwipeEnd = event.timeStamp;
+  const moved = startY - event.changedTouches[0].clientY;
+  const page = pages[startPage];
+  const step = document.documentElement.clientHeight / 2;
+  if (event.type === 'touchcancel' || Math.abs(moved) < SWIPE) {
+    glideTo(startScroll);
+  } else if (moved > 0) {
+    if (startScroll < page.scrollEnd - 1) glideTo(Math.min(page.scrollEnd, startScroll + step));
+    else glideTo(pages[startPage + 1]?.scrollTop ?? page.scrollEnd);
+  } else if (startScroll > page.scrollTop + 1) {
+    glideTo(Math.max(page.scrollTop, startScroll - step));
+  } else {
+    glideTo(pages[startPage - 1]?.scrollTop ?? page.scrollTop);
+  }
 }
 
 /** Say which screens can be split: the selector of each one, and of its parts. */
 export function initPages(screens: Record<string, string>): void {
   for (const [selector, parts] of Object.entries(screens)) partSelectors.set(query(selector), parts);
-  query('footer').before(bar);
-  previousButton.addEventListener('click', () => turnTo(currentPage - 1));
-  nextButton.addEventListener('click', () => turnTo(currentPage + 1));
-  listenForSwipes();
+  query('footer').before(dots);
+  addEventListener('scroll', followScroll, { passive: true });
+  addEventListener('touchstart', startSwipe, { passive: true });
+  addEventListener('touchmove', moveSwipe, { passive: true });
+  addEventListener('touchend', endSwipe);
+  addEventListener('touchcancel', endSwipe);
+  // a tap on the edge of another page goes there, instead of pressing what is under the finger
+  query('main').addEventListener(
+    'click',
+    (event) => {
+      const away = (event.target as Element).closest<HTMLElement>('.isAway');
+      const isSwipe = event.timeStamp - lastSwipeEnd < 100;
+      if (!away && !isSwipe) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (away && !isSwipe) revealOnPage(away);
+    },
+    { capture: true },
+  );
   let width = 0;
   let height = 0;
   addEventListener('resize', () => {

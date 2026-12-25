@@ -64,8 +64,7 @@ function placeCard(chooseSide: boolean): void {
   if (!openWord) return;
   const word = openWord.getClientRects()[0];
   const top = query('header').getBoundingClientRect().bottom;
-  const pageBar = query('#pageBar');
-  const bottom = (pageBar.hidden ? query('footer') : pageBar).getBoundingClientRect().top;
+  const bottom = query('footer').getBoundingClientRect().top;
   if (!word || word.bottom < top || word.top > bottom) {
     closeDefinition();
     return;
@@ -162,5 +161,4 @@ export function connectDefinitions(
     { capture: true, passive: true },
   );
   addEventListener('resize', () => placeCard(true));
-  document.addEventListener('pageturn', closeDefinition);
 }

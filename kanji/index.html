@@ -1397,8 +1397,10 @@ footer {
   .studyBody {
     display: block;
   }
+  /* touching the pad draws, so leave a thumb's width on each side for scrolling the page */
   .drawing .pad {
-    width: min(100%, 380px);
+    width: min(100% - 80px, 380px);
+    min-width: 0;
     margin: 0 auto;
   }
   .drawing .tools {
@@ -1654,6 +1656,12 @@ footer {
       <h2>Change log</h2>
       <ol></ol>
     </div>
+    <article class="day">
+      <h3>December 24, 2026</h3>
+      <ul>
+        <li>On phones, there is space beside the lesson drawing grid, so you can scroll the page there without drawing.</li>
+      </ul>
+    </article>
     <article class="day">
       <h3>December 23, 2026</h3>
       <ul>

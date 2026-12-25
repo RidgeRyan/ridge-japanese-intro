@@ -1360,8 +1360,10 @@ footer {
   .studyBody {
     display: block;
   }
+  /* touching the pad draws, so leave a thumb's width on each side for scrolling the page */
   .drawing .pad {
-    width: min(100%, 380px);
+    width: min(100% - 80px, 380px);
+    min-width: 0;
     margin: 0 auto;
   }
   .drawing .tools {

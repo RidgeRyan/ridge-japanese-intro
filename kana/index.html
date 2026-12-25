@@ -1409,6 +1409,13 @@ body.fit .keys {
   margin-inline: auto;
   justify-content: flex-start;
 }
+/* touching the pad draws, so on phones leave a thumb's width on each side for scrolling the page */
+@media (max-width: 760px) {
+  .prac .pad {
+    width: min(100% - 80px, 380px);
+    margin-inline: auto;
+  }
+}
 .volw {
   display: flex;
   align-items: center;
@@ -1723,6 +1730,12 @@ body.nogrid .pad.gd::after {
       <h2>Change log</h2>
       <ol></ol>
     </div>
+    <article class="day">
+      <h3>December 24, 2026</h3>
+      <ul>
+        <li>On phones, there is space beside the practice drawing grid, so you can scroll the page there without drawing.</li>
+      </ul>
+    </article>
     <article class="day">
       <h3>December 22, 2026</h3>
       <ul>

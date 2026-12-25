@@ -1372,6 +1372,13 @@ body.fit .keys {
   margin-inline: auto;
   justify-content: flex-start;
 }
+/* touching the pad draws, so on phones leave a thumb's width on each side for scrolling the page */
+@media (max-width: 760px) {
+  .prac .pad {
+    width: min(100% - 80px, 380px);
+    margin-inline: auto;
+  }
+}
 .volw {
   display: flex;
   align-items: center;
